@@ -190,8 +190,14 @@ if (!$event) {
 $eventName =
     $event['event_name'];
 
-$eventStatus =
-    event_lifecycle_status($event['event_date'], $event['end_date']);
+$eventStatus = ucfirst(
+    strtolower(trim((string) ($event['status'] ?? '')))
+);
+
+if (!in_array($eventStatus, ['Upcoming', 'Ongoing', 'Ended'], true)) {
+    header("Location: ../users/user.php?error=join_failed");
+    exit();
+}
 
 if ($event['approval_status'] !== 'approved') {
     header("Location: ../users/user.php?error=event_not_found");

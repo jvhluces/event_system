@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once '../config/db.php';
@@ -53,6 +54,7 @@ function e($value)
     );
 }
 
+
 // === PINAKAAYOS NA: Kunin ang tamang larawan ===
 function get_event_image_src($row)
 {
@@ -107,6 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 event_date,
                 end_date,
                 category
+                 status
              FROM events
              WHERE event_id = ?
              LIMIT 1"
@@ -122,13 +125,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $eventOrganizerId,
                     $eventDate,
                     $eventEndDate,
-                    $eventCategory
+                    $eventCategory,
+                    $eventStatus
                 );
                 mysqli_stmt_fetch($checkStmt);
 
                 if ((int) $eventOrganizerId !== $user_id) {
                     $_SESSION['delete_error'] = "You are not allowed to delete this event.";
-                } elseif (event_lifecycle_status($eventDate, $eventEndDate) !== 'Upcoming') {
+               } elseif (strtolower(trim((string)$eventStatus)) !== 'upcoming') {
                     $_SESSION['delete_error'] = "Only upcoming events can be deleted.";
                 } else {
                     $deleteStmt = mysqli_prepare(
@@ -136,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         "DELETE FROM events
                          WHERE event_id = ?
                            AND organizer_id = ?
-                           AND event_date > NOW()
+                          AND LOWER(TRIM(status)) = 'upcoming'
                          LIMIT 1"
                     );
                     if ($deleteStmt) {
@@ -167,14 +171,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 }
-
 $delete_success = $_SESSION['delete_success'] ?? '';
 $delete_error   = $_SESSION['delete_error'] ?? '';
+
 unset($_SESSION['delete_success']);
 unset($_SESSION['delete_error']);
 
+/* =========================================================
+   SUCCESS MESSAGE AFTER CREATING EVENT
+========================================================= */
+
+$successMessage = '';
+
+if (isset($_GET['success']) && $_GET['success'] === 'created') {
+    $successMessage = '<i class="bi bi-check-circle-fill"></i> Event created successfully! Please wait for the admin\'s approval before it becomes available.';
+}
+
 $safe_category = mysqli_real_escape_string($conn, $category);
 
+/* ==============================
+   UPCOMING EVENTS
+============================== */
 $upcoming = mysqli_query(
     $conn,
     "SELECT
@@ -184,11 +201,14 @@ $upcoming = mysqli_query(
      LEFT JOIN users
         ON events.organizer_id = users.user_id
      WHERE events.category = '$safe_category'
-       AND events.event_date > NOW()
+       AND LOWER(TRIM(events.status)) = 'upcoming'
        AND events.is_archived = 0
      ORDER BY events.event_date ASC"
 );
 
+/* ==============================
+   ONGOING EVENTS
+============================== */
 $ongoing = mysqli_query(
     $conn,
     "SELECT
@@ -198,12 +218,14 @@ $ongoing = mysqli_query(
      LEFT JOIN users
         ON events.organizer_id = users.user_id
      WHERE events.category = '$safe_category'
-       AND events.event_date <= NOW()
-       AND events.end_date >= NOW()
+       AND LOWER(TRIM(events.status)) = 'ongoing'
        AND events.is_archived = 0
      ORDER BY events.event_date ASC"
 );
 
+/* ==============================
+   ENDED EVENTS
+============================== */
 $ended = mysqli_query(
     $conn,
     "SELECT
@@ -213,7 +235,7 @@ $ended = mysqli_query(
      LEFT JOIN users
         ON events.organizer_id = users.user_id
      WHERE events.category = '$safe_category'
-       AND events.end_date < NOW()
+       AND LOWER(TRIM(events.status)) = 'ended'
        AND events.is_archived = 0
      ORDER BY events.event_date DESC"
 );
@@ -252,6 +274,12 @@ $ended = mysqli_query(
     </div>
 </nav>
 <main class="main-content category-page-content">
+    <?php if (!empty($successMessage)): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?= $successMessage; ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
     <?php if ($delete_success !== ''): ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
@@ -496,6 +524,7 @@ function confirmDelete(eventName) {
         "\"?\n\nThis event will be removed and cannot be recovered."
     );
 }
+
 </script>
 </body>
 </html>

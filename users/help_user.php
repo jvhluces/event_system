@@ -197,11 +197,7 @@ if (empty($avatar)) {
     </div>
     <div class="topbar-spacer"></div>
     <?php require __DIR__ . '/../organizer/notification_menu.php'; ?>
-    <div class="topbar-user">
-        <div class="topbar-avatar"><?= e(strtoupper(substr($userName, 0, 1))); ?></div>
-        <span><?= e($userName); ?></span>
-        <i class="bi bi-chevron-down"></i>
-    </div>
+   
 </nav>
 
 

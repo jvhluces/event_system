@@ -295,14 +295,7 @@ if ($accountStatus === '') {
     </div>
 
     <?php require __DIR__ . '/../organizer/notification_menu.php'; ?>
-    <div class="topbar-account">
-        <img src="<?= e($avatar); ?>" alt=""
-             onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=User&background=1d4ed8&color=ffffff&size=240';">
-        <div class="topbar-account-copy">
-            <strong><?= e($fullname); ?></strong>
-            <span>Audience</span>
-        </div>
-    </div>
+   
 </nav>
 
 <!-- MAIN CONTENT -->

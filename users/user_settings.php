@@ -513,9 +513,6 @@ if (empty($avatar)) {
 }
 
 
-/* =========================================================
-   ESCAPE FUNCTION
-========================================================= */
 
 function e($value)
 {
@@ -581,7 +578,7 @@ function e($value)
         </button>
     </div>
 
-    <!-- PROFILE -->
+  
 
     <div class="sidebar-profile audience-sidebar-profile">
 
@@ -614,10 +611,12 @@ function e($value)
         <a href="user_profile.php"><i class="bi bi-person-circle"></i><span>My Profile</span></a>
         <a href="user_settings.php" class="active" aria-current="page"><i class="bi bi-gear"></i><span>Settings</span></a>
         <a href="help_user.php"><i class="bi bi-question-circle"></i><span>Help &amp; Support</span></a>
-        <a href="../auth/logout_user.php" class="logout-link"
-           onclick="return confirmLogout();">
-            <i class="bi bi-box-arrow-right"></i><span>Logout</span>
-        </a>
+        <a href="../auth/logout_user.php"
+           class="logout-link"
+           onclick="return confirm('Are you sure you want to logout?');">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+            </a>
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-footer-line"></div>
@@ -627,19 +626,13 @@ function e($value)
 </aside>
 
 
-<!-- =====================================================
-     SIDEBAR OVERLAY
-===================================================== -->
+
 
 <div
     class="sidebar-overlay"
     id="sidebarOverlay"
 ></div>
 
-
-<!-- =====================================================
-     TOP NAVBAR
-===================================================== -->
 
 <nav class="profile-topbar">
     <div class="topbar-left">
@@ -658,17 +651,7 @@ function e($value)
         </div>
     </div>
     <?php require __DIR__ . '/../organizer/notification_menu.php'; ?>
-    <div class="topbar-account">
-        <img
-            src="<?= e($avatar); ?>"
-            alt=""
-            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=<?= urlencode($firstname ?: 'User'); ?>&background=1d4ed8&color=ffffff&size=240';"
-        >
-        <div class="topbar-account-copy">
-            <strong><?= e($firstname ?: 'User'); ?></strong>
-            <span>Audience</span>
-        </div>
-    </div>
+  
 </nav>
 
 

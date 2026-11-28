@@ -357,7 +357,7 @@ $notificationCenter = organizer_notification_center(
 
     
 
-    
+
 
     <link rel="stylesheet" href="../assets/css/organizer/settingss.css">
 
@@ -366,98 +366,8 @@ $notificationCenter = organizer_notification_center(
 
 <body class="settings-page-body">
 
-<!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar">
 
-    <div class="sidebar-header">
-        <a href="org_dash.php" class="brand">
-            <i class="bi bi-calendar-event"></i>
-            <span>Event MS</span>
-        </a>
-
-        <button
-            type="button"
-            class="close-sidebar"
-            onclick="closeSidebar()"
-            aria-label="Close menu"
-        >
-            <i class="bi bi-x-lg"></i>
-        </button>
-    </div>
-
-    <div class="sidebar-profile">
-        <div class="sidebar-avatar">
-            <?php if ($profileImage !== ''): ?>
-                <img src="<?= e($profileImage); ?>" alt="Profile photo">
-            <?php else: ?>
-                <span class="profile-initials">
-                    <?= e(mb_strtoupper(mb_substr($organizerName, 0, 1))); ?>
-                </span>
-            <?php endif; ?>
-        </div>
-
-        <div class="sidebar-profile-info">
-            <div class="sidebar-profile-name">
-                <?= e($organizerName); ?>
-            </div>
-            <div class="sidebar-profile-role">Organizer</div>
-        </div>
-    </div>
-
-    <div class="sidebar-menu">
-
-        <div class="sidebar-label">Main Menu</div>
-
-        <a href="org_dash.php">
-            <i class="bi bi-house-door"></i>
-            <span>Home</span>
-        </a>
-
-        <a href="all_events.php">
-            <i class="bi bi-calendar3"></i>
-            <span>Explore Events</span>
-        </a>
-
-        <a href="event_reviews.php">
-            <i class="bi bi-star"></i>
-            <span>Event Reviews</span>
-        </a>
-        <a href="archived_events.php">
-    <i class="bi bi-archive-fill"></i>
-    <span>Archived Events</span>
-</a>
-
-        <div class="sidebar-label">Account</div>
-
-        <a href="myprofile.php">
-            <i class="bi bi-person"></i>
-            <span>My Profile</span>
-        </a>
-
-        <a href="settingss.php" class="active" aria-current="page">
-            <i class="bi bi-gear"></i>
-            <span>Settings</span>
-        </a>
-
-        <a href="help.php">
-            <i class="bi bi-question-circle"></i>
-            <span>Help &amp; Support</span>
-        </a>
-
-    </div>
-
-    <div class="sidebar-footer">
-        <a
-            href="../auth/logout_user.php"
-            class="logout-link"
-            onclick="return confirm('Are you sure you want to logout?');"
-        >
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
-        </a>
-    </div>
-
-</aside>
+<?php require __DIR__ . '/sidebar.php'; ?>
 
 <div
     class="overlay"

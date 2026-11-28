@@ -5,11 +5,6 @@ session_start();
 require_once __DIR__ . '/../config/db.php';
 
 
-/*
-|--------------------------------------------------------------------------
-| ADMIN AUTHENTICATION
-|--------------------------------------------------------------------------
-*/
 
 if (
     !isset($_SESSION['user_id']) ||
@@ -23,11 +18,7 @@ if (
 require_once __DIR__ . '/../organizer/notification_center.php';
 $notificationCenter = organizer_notification_center($conn, (int) $_SESSION['user_id']);
 
-/*
-|--------------------------------------------------------------------------
-| HELPER
-|--------------------------------------------------------------------------
-*/
+
 
 function e($value)
 {

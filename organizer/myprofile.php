@@ -215,9 +215,6 @@ $notificationCenter = organizer_notification_center(
 
 <body class="profile-page organizer-layout">
 
-<!-- =========================================================
-     SIDEBAR
-========================================================= -->
 
 <?php require __DIR__ . '/sidebar.php'; ?>
 
@@ -227,8 +224,7 @@ $notificationCenter = organizer_notification_center(
      TOP NAVBAR
 ========================================================= -->
 
-<nav class="top-navbar profile-navbar">
-
+<nav class="top-navbar">
     <button
         type="button"
         class="menu-btn"
@@ -238,15 +234,12 @@ $notificationCenter = organizer_notification_center(
         <i class="bi bi-list"></i>
     </button>
 
-    <div class="nav-heading">
-        <span class="nav-title">My Profile</span>
-        <span class="nav-subtitle">
-            Manage your organizer account
-        </span>
-    </div>
+    <span class="category-topbar-title">Archived Events</span>
 
+    <div class="topbar-spacer"></div>
     <?php require __DIR__ . '/notification_menu.php'; ?>
 
+   
 </nav>
 
 <!-- =========================================================

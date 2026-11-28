@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once __DIR__ . '/../config/db.php';
@@ -72,11 +73,7 @@ if (empty($avatar)) {
     </h1>
     <div class="topbar-spacer"></div>
     <?php require __DIR__ . '/notification_menu.php'; ?>
-    <div class="topbar-user">
-        <div class="topbar-avatar"><?= e(strtoupper(substr($firstname, 0, 1))); ?></div>
-        <span><?= e($firstname) ?></span>
-        <i class="bi bi-chevron-down"></i>
-    </div>
+    
 </nav>
 
 <main class="main-content">

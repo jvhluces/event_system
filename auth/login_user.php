@@ -4,34 +4,7 @@ session_start();
 
 require_once '../config/db.php';
 
-/*
-|--------------------------------------------------------------------------
-| LOGIN USER
-|--------------------------------------------------------------------------
-| This login page is ONLY for:
-| - Audience
-| - Organizer
-|
-| Admin accounts must use the separate Admin login page.
-|
-| Login identifier:
-| - Email or phone number
-|
-| Self-deactivated account:
-| - account_status = Deactivated
-| - User can still log in
-| - Successful login automatically reactivates the account
-|
-| Admin-deactivated account:
-| - account_status = Inactive
-| - Login is NOT allowed
-|--------------------------------------------------------------------------
-*/
 
-
-/* =========================================================
-   HELPER FUNCTION
-========================================================= */
 
 function e($value)
 {
@@ -43,9 +16,6 @@ function e($value)
 }
 
 
-/* =========================================================
-   FORM PROCESSING
-========================================================= */
 
 $error = '';
 
@@ -506,189 +476,134 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div class="login-wrapper">
 
+    <!-- ================= LEFT: LOGIN CARD ================= -->
     <div class="login-card">
 
-        <!-- ICON -->
-        <div class="login-icon">
-            <i class="bi bi-calendar-event"></i>
+        <div class="login-header">
+
+            <h1 class="login-brand">Event System</h1>
+
+            <h2 class="login-title">Welcome Back</h2>
+
+            <p class="login-subtitle">
+                Sign in to your Event System account
+            </p>
+
         </div>
 
+        <div class="login-body">
 
-        <!-- TITLE -->
-        <h2 class="login-title">
-            Welcome Back
-        </h2>
+            <!-- SELF-DEACTIVATED MESSAGE -->
+            <?php if (isset($_GET['deactivated'])): ?>
 
-        <p class="login-subtitle">
-            Sign in to your Event System account
-        </p>
+                <div class="deactivated-note">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Your account has been deactivated successfully.
+                    You have been logged out.
+                    You can log in again anytime to reactivate your account.
+                </div>
 
-
-        <!-- =====================================================
-             SELF-DEACTIVATED MESSAGE
-        ====================================================== -->
-
-        <?php if (isset($_GET['deactivated'])): ?>
-
-            <div class="deactivated-note">
-
-                <i class="bi bi-check-circle-fill me-1"></i>
-
-                Your account has been deactivated successfully.
-                You have been logged out.
-                You can log in again anytime to reactivate your account.
-
-            </div>
-
-        <?php endif; ?>
+            <?php endif; ?>
 
 
-        <!-- =====================================================
-             DELETED MESSAGE
-        ====================================================== -->
+            <!-- DELETED MESSAGE -->
+            <?php if (isset($_GET['deleted'])): ?>
 
-        <?php if (isset($_GET['deleted'])): ?>
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Your account has been permanently deleted.
+                </div>
 
-            <div class="alert alert-success">
-
-                <i class="bi bi-check-circle-fill me-1"></i>
-
-                Your account has been permanently deleted.
-
-            </div>
-
-        <?php endif; ?>
+            <?php endif; ?>
 
 
-        <!-- =====================================================
-             ERROR
-        ====================================================== -->
+            <!-- ERROR -->
+            <?php if (!empty($error)): ?>
 
-        <?php if (!empty($error)): ?>
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <?= e($error); ?>
+                </div>
 
-            <div class="alert alert-danger">
-
-                <i class="bi bi-exclamation-triangle-fill me-1"></i>
-
-                <?= e($error); ?>
-
-            </div>
-
-        <?php endif; ?>
+            <?php endif; ?>
 
 
-        <!-- =====================================================
-             LOGIN FORM
-        ====================================================== -->
+            <!-- LOGIN FORM -->
+            <form method="POST" action="login_user.php">
 
-        <form
-            method="POST"
-            action="login_user.php"
-        >
-
-            <!-- EMAIL OR PHONE -->
-
-            <div class="mb-3">
-
-                <label
-                    for="identifier"
-                    class="form-label"
-                >
-                    Email or Phone Number
-                </label>
-
-                <div class="input-group">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-person"></i>
-                    </span>
-
+                <div class="field">
+                    <i class="bi bi-person"></i>
                     <input
                         type="text"
                         id="identifier"
                         name="identifier"
                         class="form-control"
-                        placeholder="Enter your email or phone number"
+                        placeholder="Email or Phone Number"
+                        aria-label="Email or Phone Number"
                         value="<?= e($_POST['identifier'] ?? ''); ?>"
-                        autocomplete="firstname"
+                        autocomplete="username"
                         required
                     >
-
                 </div>
 
-            </div>
-
-
-            <!-- PASSWORD -->
-
-            <div class="mb-4">
-
-                <label
-                    for="password"
-                    class="form-label"
-                >
-                    Password
-                </label>
-
-                <div class="input-group">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-lock"></i>
-                    </span>
-
+                <div class="field">
+                    <i class="bi bi-lock"></i>
                     <input
                         type="password"
                         id="password"
                         name="password"
                         class="form-control"
-                        placeholder="Enter your password"
+                        placeholder="Password"
+                        aria-label="Password"
                         autocomplete="current-password"
                         required
                     >
-
                 </div>
 
+                <button type="submit" class="login-btn">
+                    Log In
+                </button>
+
+            </form>
+
+
+            <!-- REGISTER -->
+            <div class="register-link">
+                Don't have an account?
+                <a href="register.php">Register here</a>
             </div>
 
-
-            <!-- LOGIN BUTTON -->
-
-            <button
-                type="submit"
-                class="login-btn"
-            >
-
-                <i class="bi bi-box-arrow-in-right me-1"></i>
-
-                Login
-
-            </button>
-
-        </form>
-
-
-        <!-- REGISTER -->
-
-        <div class="register-link">
-
-            Don't have an account?
-
-            <a href="register.php">
-                Register here
-            </a>
-
-        </div>
-
-
-        <!-- INFO -->
-
-        <div class="info-text">
-
-            Audience and Organizer accounts only.
+            <!-- INFO -->
+            <div class="info-text">
+                Audience and Organizer accounts only.
+            </div>
 
         </div>
 
     </div>
+
+
+    <!-- ================= RIGHT: PROMO PANELS ================= -->
+    <aside class="promo-col">
+
+        <div class="promo-card promo-light">
+            <div>
+                <div class="promo-logo">Event System</div>
+                <p class="promo-text">
+                    Discover events.<br>
+                    Book your seat.<br>
+                    Never miss a moment.
+                </p>
+            </div>
+            <div>
+                <div class="promo-date">Browse upcoming events today</div>
+                <a href="register.php" class="promo-btn">Register Now</a>
+            </div>
+        </div>
+
+        
+
+    </aside>
 
 </div>
 

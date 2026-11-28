@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -93,7 +92,7 @@ mysqli_stmt_close($stmt);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Archived Events | Event MS</title>
+    <title>Archived Events | EveSys</title>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
@@ -105,17 +104,92 @@ mysqli_stmt_close($stmt);
         rel="stylesheet"
     >
 
-    
     <link rel="stylesheet" href="../assets/css/organizer/archived_events.css">
+    <link rel="stylesheet" href="../assets/css/organizer/sidebar.css">
 
-    
 </head>
 
 <body class="organizer-layout">
-<?php require __DIR__ . '/sidebar.php'; ?>
 
+<aside class="sidebar" id="sidebar">
+    <!-- Brand / Logo -->
+    <div class="sidebar-header">
+        <a href="org_dash.php" class="brand">
+            <span class="brand-icon">
+                <i class="bi bi-calendar-event"></i>
+            </span>
+            EveSys
+        </a>
+    </div>
 
+    <div class="sidebar-profile">
+        <div class="sidebar-profile-inner">
+            <div class="sidebar-avatar">
+                <?php if ($profileImage): ?>
+                    <img src="<?= e($profileImage); ?>" alt="<?= e($organizerName); ?>">
+                <?php else: ?>
+                    <?= e(strtoupper(substr($organizerName, 0, 1))); ?>
+                <?php endif; ?>
+            </div>
+            <div class="sidebar-profile-info">
+                <div class="sidebar-profile-name"><?= e($organizerName); ?></div>
+                <div class="sidebar-profile-role">Organizer</div>
+            </div>
+            <button class="sidebar-expand-btn" aria-label="Expand profile">
+                <i class="bi bi-chevron-down"></i>
+            </button>
+        </div>
+    </div>
 
+  
+    <nav class="sidebar-menu">
+        <div class="sidebar-label">Main Menu</div>
+        <a href="org_dash.php">
+            <i class="bi bi-house-door"></i>
+            Home
+        </a>
+        <a href="all_events.php">
+            <i class="bi bi-compass"></i>
+            Explore Events
+        </a>
+        <a href="event_reviews.php">
+            <i class="bi bi-star"></i>
+            Event Reviews
+        </a>
+        <a href="archived_events.php" class="active">
+            <i class="bi bi-archive"></i>
+            Archived Events
+        </a>
+
+        <div class="sidebar-divider"></div>
+
+        <a href="myprofile.php">
+            <i class="bi bi-person"></i>
+            My Profile
+        </a>
+        <a href="settingss.php">
+            <i class="bi bi-gear"></i>
+            Settings
+        </a>
+        <a href="help.php">
+            <i class="bi bi-question-circle"></i>
+            Help & Support
+        </a>
+        <a href="../auth/logout_user.php" class="logout-link" onclick="return confirm('Are you sure you want to logout?');">
+            <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+        </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <p>Better Events.<br>Stronger Communities.</p>
+    </div>
+</aside>
+
+<!-- Overlay for mobile sidebar -->
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ===== Top Navbar ===== -->
 <nav class="top-navbar">
     <button
         type="button"
@@ -131,15 +205,10 @@ mysqli_stmt_close($stmt);
     <div class="topbar-spacer"></div>
     <?php require __DIR__ . '/notification_menu.php'; ?>
 
-    <div class="topbar-user">
-        <div class="topbar-avatar">
-            <?= e(strtoupper(substr($organizerName, 0, 1))); ?>
-        </div>
-        <span><?= e($organizerName); ?></span>
-        <i class="bi bi-chevron-down"></i>
-    </div>
+   
 </nav>
 
+<!-- ===== Main Content ===== -->
 <main class="main-content archive-page">
     <?php if ($success !== ''): ?>
         <div class="alert alert-success archive-alert">
@@ -205,11 +274,11 @@ mysqli_stmt_close($stmt);
                             <?= e($event['category']); ?>
                         </span>
 
-                        <span class="archive-status">
+                        <span class="archive-status status-archived">
                             <i class="bi bi-archive-fill"></i>
                             Archived
                         </span>
-                        <?= event_lifecycle_badge($event['event_date'], $event['end_date']); ?>
+                        <?= event_lifecycle_badge($event['event_date'], $event['end_date'] ?? ''); ?>
                         <?= event_approval_badge($event['approval_status'] ?? 'pending'); ?>
                     </div>
 

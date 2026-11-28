@@ -373,7 +373,7 @@ function e($value) {
                         <i class="bi bi-arrow-left"></i> Back to All Events
                     </a>
                 <?php else: ?>
-                    <a href="../user.php" class="btn btn-secondary">
+                    <a href="../users/user.php" class="btn btn-secondary">
                         <i class="bi bi-arrow-left"></i> Back
                     </a>
                 <?php endif; ?>

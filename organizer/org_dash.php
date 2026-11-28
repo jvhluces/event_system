@@ -88,7 +88,7 @@ if ($reviewTableCheck && mysqli_num_rows($reviewTableCheck) > 0) {
 } else {
     $reviewTableCheck2 = mysqli_query($conn, "SHOW TABLES LIKE 'event_participants'");
     if ($reviewTableCheck2 && mysqli_num_rows($reviewTableCheck2) > 0) {
-        /* Keep zero when this project version stores reviews in another table. */
+     
         $totalReviews = 0;
     }
 }
@@ -109,49 +109,73 @@ if ($searchQuery) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Organizer Dashboard | Event MS</title>
+
+    <title>Organizer Dashboard | EveSys</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    
 
     <link rel="stylesheet" href="../assets/css/organizer/org_dash.css">
 </head>
 <body class="organizer-layout">
+
 <?php require __DIR__ . '/sidebar.php'; ?>
 
 
 
+
+
 <nav class="top-navbar">
-    <button type="button" class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu"><i class="bi bi-list"></i></button>
-    <div class="topbar-spacer"></div>
-    <?php require __DIR__ . '/notification_menu.php'; ?>
-    <div class="topbar-user">
-        <div class="topbar-avatar"><?= e(strtoupper(substr($userName, 0, 1))); ?></div>
-        <span><?= e($userName); ?></span>
-        <i class="bi bi-chevron-down"></i>
+    <button type="button" class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- SEARCH BAR INSIDE TOP NAVBAR -->
+    <div class="navbar-search">
+        <i class="bi bi-search navbar-search-icon"></i>
+
+        <input
+            type="search"
+            id="eventSearchInput"
+            class="event-search-input"
+            placeholder="Search events by name, category, or location..."
+            autocomplete="off"
+            aria-label="Search events"
+        >
+
+        <button
+            type="button"
+            id="clearSearchBtn"
+            class="clear-search-btn"
+            title="Clear search"
+            aria-label="Clear search"
+        >
+            <i class="bi bi-x-circle-fill"></i>
+        </button>
     </div>
+
+
+    <div class="topbar-spacer"></div>
+
+    <?php require __DIR__ . '/notification_menu.php'; ?>
 </nav>
+
 
 <main class="main-content">
     <section id="home" class="dashboard-section">
-        <div class="welcome-card">
-            <div class="welcome-copy">
-                <div class="eyebrow">ORGANIZER DASHBOARD</div>
-                <h1> Welcome <?= e($userName); ?>! <span class="wave"></span></h1>
-                <p>Here's what's happening with your events today.</p>
-            </div>
-            <div class="welcome-art" aria-hidden="true">
-                <div class="art-orb orb-one"></div><div class="art-orb orb-two"></div>
-                <div class="calendar-illustration">
-                    <div class="calendar-rings"><i></i><i></i></div>
-                    <div class="calendar-top"></div>
-                    <div class="calendar-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                    <span class="calendar-check"><i class="bi bi-check2"></i></span>
-                </div>
-                <div class="plant-pot"><span class="leaf leaf-a"></span><span class="leaf leaf-b"></span><span class="leaf leaf-c"></span><i></i></div>
-            </div>
-        </div>
 
+       
+   
+    <div class="welcome-card">
+        <div class="welcome-copy">
+            <div class="eyebrow">ORGANIZER DASHBOARD</div>
+            <h1>Welcome <?= e($userName); ?>! <span class="wave"></span></h1>
+            <p>Here's what's happening with your events today.</p>
+        </div>
+    </div>
+
+    <div id="searchResults" class="search-results"></div>
+
+        <!-- Stat cards: dark surface, thin border, green icon, green border on hover -->
         <div class="stats-grid">
             <a class="stat-card" href="../organizer/all_events.php">
                 <span class="stat-icon stat-blue"><i class="bi bi-calendar-event"></i></span>
@@ -175,6 +199,7 @@ if ($searchQuery) {
             </a>
         </div>
 
+        <!-- Event approvals table: dark card, uppercase muted headers, green "Manage events" outline button -->
         <section class="dashboard-events card border-0 shadow-sm mb-4">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
@@ -209,16 +234,10 @@ if ($searchQuery) {
             </div>
         </section>
 
-        <div class="search-row">
-            <div class="search-box-wrapper">
-                <i class="bi bi-search search-box-icon"></i>
-                <input type="search" id="eventSearchInput" class="event-search-input" placeholder="Search events by name, category, or location..." autocomplete="off" aria-label="Search events">
-                <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search" aria-label="Clear search"><i class="bi bi-x-circle-fill"></i></button>
-            </div>
-            <a class="filter-button" href="../organizer/all_events.php"><i class="bi bi-funnel-fill"></i> Filter</a>
-        </div>
-        <div id="searchResults" class="search-results"></div>
+        <!-- Search row: dark input with green focus ring, outline "Filter" button (like home page) -->
+      
 
+        <!-- Categories: dark cards, green icons and "View events" links -->
         <section class="category-section">
             <div class="category-section-header">
                 <div>
@@ -246,8 +265,10 @@ if ($searchQuery) {
             </div>
         </section>
     </section>
+
+    <!-- CHANGED: footer brand Event MS -> EveSys -->
     <footer class="dashboard-footer">
-        <span><strong>Event MS</strong><span class="footer-dot">•</span> Organizer Portal</span>
+        <span><strong>EveSys</strong><span class="footer-dot">•</span> Organizer Portal</span>
         <span><a href="../organizer/all_events.php">Manage</a><span>•</span><a href="../add.php">Create</a><span>•</span><span>Build Community</span></span>
     </footer>
 </main>

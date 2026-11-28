@@ -124,16 +124,78 @@ function h($value): string
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../assets/css/admin/admin.css">
     <style>
-        .review-main{margin-left:262px;padding:32px;min-height:100vh;background:#f5f7fb}
-        .review-topbar{display:flex;justify-content:flex-end;align-items:center;margin:-32px -32px 26px;padding:12px 32px;background:#fff;border-bottom:1px solid #e6ecf3}
-        .review-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-        .review-card{border:1px solid #e6ecf3;border-radius:14px;background:#fff;padding:22px;margin-bottom:16px}
-        .review-meta{display:flex;flex-wrap:wrap;gap:12px;color:#718096;font-size:13px;margin:12px 0}
-        .review-meta span{display:inline-flex;gap:5px;align-items:center}
-        .review-form{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
-        .review-form textarea{flex:1 1 260px;min-height:40px}
-        .review-remarks{border-left:3px solid #dc3545;background:#fff6f6;padding:10px 12px;color:#7a3038}
-        @media(max-width:991.98px){.review-main{margin-left:0;padding:22px}}
+        .review-main {
+  margin-left: 262px;
+  padding: 32px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.review-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: -32px -32px 26px;
+  padding: 12px 32px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.review-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.review-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.review-meta span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.review-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.review-form textarea {
+  flex: 1 1 260px;
+  min-height: 40px;
+}
+
+.review-remarks {
+  border-left: 3px solid #dc3545;
+  background: rgba(239,68,68,.08);
+  padding: 10px 12px;
+  color: #fca5a5;
+}
+
+@media (max-width: 991.98px) {
+  .review-main {
+    margin-left: 0;
+    padding: 22px;
+  }
+}
     </style>
 </head>
 <body>
@@ -182,6 +244,15 @@ function h($value): string
                             onclick="this.form.admin_remarks.required=false; return confirm('Approve this event?');">
                         <i class="bi bi-check-lg me-1"></i>Approve
                     </button>
+
+<button class="btn btn-danger"
+        name="review_action"
+        value="reject"
+        type="submit"
+        onclick="this.form.admin_remarks.required=true; return confirm('Are you sure you want to decline this event?');">
+    <i class="bi bi-x-lg me-1"></i>Decline
+</button>
+
                     <textarea class="form-control" name="admin_remarks" maxlength="255"
                               placeholder="Required rejection reason (up to 255 characters)" required></textarea>
                     <button class="btn btn-danger" name="review_action" value="reject" type="submit"

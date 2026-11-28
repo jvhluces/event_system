@@ -8,87 +8,113 @@ $success = '';
 $redirectUrl = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // ==========================================
+    // GET AND CLEAN FORM DATA
+    // ==========================================
+
     $firstname = trim($_POST['firstname'] ?? '');
     $middlename = trim($_POST['middlename'] ?? '');
     $lastname = trim($_POST['lastname'] ?? '');
+
     $fullname = trim(
         $firstname . ' ' . $middlename . ' ' . $lastname
     );
-    $fullname = preg_replace('/\s+/', ' ', $fullname);
-    $email = trim($_POST['email'] ?? '');
-    $contactInput = trim($_POST['contact'] ?? '');
-    $contact = preg_replace('/[^\d+]/', '', $contactInput);
+
+    // Remove leading/trailing whitespace and normalize email.
+    $email = strtolower(trim($_POST['email'] ?? ''));
+
+    $contact = trim($_POST['contact'] ?? '');
     $address = trim($_POST['address'] ?? '');
+
     $password = $_POST['password'] ?? '';
-    $organization_name = trim($_POST['organization_name'] ?? '');
+    $confirm_password = $_POST['confirm_password'] ?? '';
+
     $role = trim($_POST['role'] ?? '');
 
-    $namePattern = "/^[\p{L}]+(?:[ '\-][\p{L}]+)*$/u";
-    $organizationPattern = "/^[\p{L}\p{N}][\p{L}\p{N} .,'&()\-\/]*$/u";
+    // Audience does not need an organization.
+    // Organizer must provide an organization name.
+    $organization_name = '';
+
+    if ($role === 'Organizer') {
+        $organization_name = trim($_POST['organization_name'] ?? '');
+    }
+
+    // ==========================================
+    // VALIDATION
+    // ==========================================
 
     if (
         $firstname === '' ||
         $lastname === '' ||
         $email === '' ||
         $contact === '' ||
+        $address === '' ||
         $password === '' ||
+        $confirm_password === '' ||
         $role === ''
     ) {
-        $error = "Please complete all required fields.";
-    } elseif (!preg_match('/^\+[1-9]\d{6,14}$/', $contact)) {
-        $error = "Please enter a valid phone number with its country code.";
-    } elseif (!preg_match($namePattern, $firstname)) {
-        $error = "First name must contain letters only. Numbers and invalid characters are not allowed.";
-    } elseif (
-        $middlename !== '' &&
-        !preg_match($namePattern, $middlename)
-    ) {
-        $error = "Middle name must contain letters only. Numbers and invalid characters are not allowed.";
-    } elseif (!preg_match($namePattern, $lastname)) {
-        $error = "Last name must contain letters only. Numbers and invalid characters are not allowed.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = "Please enter a valid email address.";
-    } elseif (strlen($password) < 6) {
-        $error = "Password must be at least 6 characters.";
+        $error = 'Please complete all required fields.';
+
     } elseif (!in_array($role, ['Audience', 'Organizer'], true)) {
-        $error = "Invalid role selected.";
+        $error = 'Invalid account role selected.';
+
     } elseif (
         $role === 'Organizer' &&
         $organization_name === ''
     ) {
-        $error = "Organization name is required for Organizer accounts.";
+        $error = 'Please enter your organization name.';
+
     } elseif (
-        $organization_name !== '' &&
-        !preg_match($organizationPattern, $organization_name)
+        !filter_var($email, FILTER_VALIDATE_EMAIL)
     ) {
-        $error = "Please enter a valid organization name.";
+        $error = 'Please enter a valid email address.';
+
+    } elseif (strlen($password) < 8) {
+        $error = 'Password must be at least 8 characters long.';
+
+    } elseif ($password !== $confirm_password) {
+        $error = 'Passwords do not match.';
+
     } else {
+
+        // ==========================================
+        // CHECK DUPLICATE EMAIL
+        // ==========================================
+
         $checkEmail = $conn->prepare(
-            "SELECT user_id FROM users
-             WHERE email = ? OR contact = ?
-             LIMIT 1"
+            "SELECT user_id FROM users WHERE email = ? LIMIT 1"
         );
 
         if (!$checkEmail) {
-            $error = "Database error. Please try again.";
+            $error = 'Database error while checking email.';
         } else {
-            $checkEmail->bind_param("ss", $email, $contact);
-            $checkEmail->execute();
-            $checkEmail->store_result();
 
-            if ($checkEmail->num_rows > 0) {
-                $error = "Email address or phone number is already registered.";
-                $checkEmail->close();
+            $checkEmail->bind_param('s', $email);
+            $checkEmail->execute();
+
+            $result = $checkEmail->get_result();
+
+            if ($result && $result->num_rows > 0) {
+
+                $error = 'This email address is already registered.';
+
             } else {
-                $checkEmail->close();
+
+                // ==========================================
+                // INSERT NEW USER
+                // ==========================================
 
                 $hashedPassword = password_hash(
                     $password,
                     PASSWORD_DEFAULT
                 );
 
-                $stmt = $conn->prepare(
-                    "INSERT INTO users (
+                $account_status = 'Active';
+
+                $insert = $conn->prepare(
+                    "INSERT INTO users
+                    (
                         firstname,
                         middlename,
                         lastname,
@@ -100,14 +126,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         organization_name,
                         role,
                         account_status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active')"
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 );
 
-                if (!$stmt) {
-                    $error = "Unable to create account. Please try again.";
+                if (!$insert) {
+
+                    $error = 'Database error while creating account.';
+
                 } else {
-                    $stmt->bind_param(
-                        "ssssssssss",
+
+                    $insert->bind_param(
+                        'sssssssssss',
                         $firstname,
                         $middlename,
                         $lastname,
@@ -117,395 +147,575 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $address,
                         $hashedPassword,
                         $organization_name,
-                        $role
+                        $role,
+                        $account_status
                     );
 
-                    if ($stmt->execute()) {
-                        $new_id = $stmt->insert_id;
-                        $stmt->close();
+                    if ($insert->execute()) {
+
+                        $newUserId = $conn->insert_id;
+
+                        // ==========================================
+                        // CREATE SESSION
+                        // ==========================================
 
                         session_regenerate_id(true);
 
-                        $_SESSION['user_id'] = $new_id;
+                        $_SESSION['user_id'] = $newUserId;
                         $_SESSION['role'] = $role;
-                        $_SESSION['organization_name'] = $organization_name;
+                        $_SESSION['fullname'] = $fullname;
+                        $_SESSION['email'] = $email;
 
-                        if ($role === 'Audience') {
-                            $success = 'Registration successful! Welcome to IPT Event System. Redirecting to your Audience Dashboard...';
-                            $redirectUrl = '../users/user.php';
-                        } elseif ($role === 'Organizer') {
-                            $success = 'Registration successful! Welcome to IPT Event System. Redirecting to your Organizer Dashboard...';
+                        // ==========================================
+                        // ROLE-BASED REDIRECT
+                        // ==========================================
+
+                        if ($role === 'Organizer') {
                             $redirectUrl = '../organizer/org_dash.php';
+                        } else {
+                            $redirectUrl = '../users/user.php';
                         }
+
+                        $success = 'Registration successful! Redirecting to your account...';
+
                     } else {
-                        $error = "Registration failed. Please try again.";
-                        $stmt->close();
+
+                        $error = 'Unable to create your account. Please try again.';
+
                     }
+
+                    $insert->close();
                 }
             }
+
+            $checkEmail->close();
         }
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | IPT Event System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/css/intlTelInput.css" rel="stylesheet">
+    <title>Register | EventMS</title>
 
-    <link rel="stylesheet" href="../assets/css/auth/register.css">
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- International Telephone Input -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/css/intlTelInput.css"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #141719;
+            font-family: Arial, sans-serif;
+            color: #f4f4f4;
+        }
+
+        .register-wrapper {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .register-card {
+            background: #202528;
+            border: 1px solid #343b3e;
+            border-radius: 14px;
+            padding: 35px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .register-title {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .register-subtitle {
+            text-align: center;
+            color: #a7b0b3;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        .form-label {
+            color: #e5e9ea;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 45px;
+            background: #171c1e;
+            border: 1px solid #414a4e;
+            border-radius: 7px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .form-control::placeholder {
+            color: #778286;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: #171c1e;
+            color: #ffffff;
+            border-color: #bd996c;
+            box-shadow: 0 0 0 3px rgba(189, 153, 108, 0.15);
+        }
+
+        .form-select option {
+            background: #202528;
+            color: #ffffff;
+        }
+
+        .form-control:disabled {
+            background: #303739;
+            color: #858f92;
+            cursor: not-allowed;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .btn-register {
+            width: 100%;
+            min-height: 47px;
+            border: none;
+            border-radius: 7px;
+            background: #bd996c;
+            color: #171717;
+            font-size: 15px;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .btn-register:hover {
+            background: #d4b188;
+            color: #171717;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 22px;
+            color: #a7b0b3;
+            font-size: 14px;
+        }
+
+        .login-text a {
+            color: #d4b188;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        .iti {
+            width: 100%;
+        }
+
+        .iti__country-list {
+            background: #202528;
+            color: #ffffff;
+            border: 1px solid #414a4e;
+        }
+
+        .iti__country:hover,
+        .iti__country.iti__highlight {
+            background: #343d40;
+        }
+
+        .iti__search-input {
+            background: #171c1e;
+            color: #ffffff;
+            border: 1px solid #414a4e;
+        }
+
+        .iti__selected-dial-code {
+            color: #ffffff;
+        }
+
+        .iti__selected-flag {
+            background: transparent !important;
+        }
+
+        .required-mark {
+            color: #e99528;
+        }
+
+        @media (max-width: 576px) {
+            .register-card {
+                padding: 25px 18px;
+            }
+
+            .register-title {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="register-card">
-    <div class="register-header text-center">
-        <div class="register-icon">
-            <i class="bi bi-person-plus-fill"></i>
-        </div>
-        <h3>Create Your Account</h3>
-        <p>Register to access the IPT Event System</p>
-    </div>
+<div class="register-wrapper">
+    <div class="register-card">
 
-    <div class="register-body">
+        <h1 class="register-title">Create Account</h1>
 
-        <?php if ($success !== ''): ?>
-            <div class="alert alert-success d-flex align-items-center" role="alert">
-                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-                <div>
-                    <strong>Registration Successful!</strong><br>
-                    <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
-                    <div class="mt-2">
-                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Please wait. Redirecting to your dashboard...
-                    </div>
-                </div>
-            </div>
-        <?php endif; ?>
+        <p class="register-subtitle">
+            Register to get started with EventMS.
+        </p>
 
         <?php if ($error !== ''): ?>
-            <div class="alert alert-danger d-flex align-items-center" role="alert">
-                <i class="bi bi-exclamation-circle-fill me-2"></i>
-                <div><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="alert alert-danger" role="alert">
+                <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
             </div>
         <?php endif; ?>
 
-        <div class="section-title">
-            <i class="bi bi-person-vcard me-1"></i>
-            Account Information
-        </div>
+        <?php if ($success !== ''): ?>
+            <div class="alert alert-success" role="alert">
+                <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
+            </div>
 
-        <form method="POST" action="register.php" id="registerForm" novalidate>
-            <div class="row g-3">
+            <script>
+                setTimeout(function () {
+                    window.location.href = <?= json_encode($redirectUrl) ?>;
+                }, 1500);
+            </script>
+        <?php endif; ?>
 
-                <div class="col-12 col-md-4">
-                    <label for="firstname" class="form-label">First Name <span class="required">*</span></label>
-                    <input type="text" name="firstname" id="firstname" class="form-control"
-                        placeholder="Enter your first name"
-                        value="<?= htmlspecialchars($_POST['firstname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="given-name" required>
-                    <div id="firstnameError" class="invalid-feedback">Enter a valid first name.</div>
-                </div>
+        <?php if ($success === ''): ?>
 
-                <div class="col-12 col-md-4">
-                    <label for="middlename" class="form-label">Middle Name</label>
-                    <input type="text" name="middlename" id="middlename" class="form-control"
-                        placeholder="Enter your middle name (optional)"
-                        value="<?= htmlspecialchars($_POST['middlename'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="additional-name">
-                    <div id="middlenameError" class="invalid-feedback">Enter a valid middle name.</div>
-                </div>
+        <form method="POST" action="" id="registerForm">
 
-                <div class="col-12 col-md-4">
-                    <label for="lastname" class="form-label">Last Name <span class="required">*</span></label>
-                    <input type="text" name="lastname" id="lastname" class="form-control"
-                        placeholder="Enter your last name"
-                        value="<?= htmlspecialchars($_POST['lastname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="family-name" required>
-                    <div id="lastnameError" class="invalid-feedback">Enter a valid last name.</div>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="email" class="form-label">Email Address <span class="required">*</span></label>
-                    <input type="email" name="email" id="email" class="form-control"
-                        placeholder="Enter your email address"
-                        value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="email" required>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="contact" class="form-label">Contact Number <span class="required">*</span></label>
-                    <input type="tel" name="contact" id="contact" class="form-control"
-                        placeholder="Select country and enter phone number"
-                        value="<?= htmlspecialchars($_POST['contact'] ?? '+63', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="tel" required>
-                    <div id="contactError" class="invalid-feedback">
-                        Enter a valid number including its country code.
-                    </div>
-                    <div id="phonePickerError" class="alert alert-warning d-none mt-2 mb-0">
-                        Country selector could not load. Refresh this page before registering.
-                    </div>
-                    <div class="form-text mt-1">
-                        Choose your country; its calling code is added automatically.
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="address" class="form-label">Address</label>
-                    <input type="text" name="address" id="address" class="form-control"
-                        placeholder="Enter your address"
-                        value="<?= htmlspecialchars($_POST['address'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="street-address">
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="password" class="form-label">Password <span class="required">*</span></label>
-                    <input type="password" name="password" id="password" class="form-control"
-                        placeholder="Minimum 6 characters" autocomplete="new-password" required>
-                    <div class="form-text mt-1">Must be at least 6 characters.</div>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="role" class="form-label">Account Type <span class="required">*</span></label>
-                    <select name="role" id="role" class="form-select" required>
-                        <option value="" disabled <?= empty($_POST['role']) ? 'selected' : '' ?>>
-                            Select account type
-                        </option>
-                        <option value="Audience" <?= (($_POST['role'] ?? '') === 'Audience') ? 'selected' : '' ?>>
-                            Audience
-                        </option>
-                        <option value="Organizer" <?= (($_POST['role'] ?? '') === 'Organizer') ? 'selected' : '' ?>>
-                            Organizer
-                        </option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label for="organization_name" class="form-label">
-                        Organization Name
-                        <span id="organizationRequired" class="required">*</span>
+            <!-- NAME -->
+            <div class="row">
+                <div class="col-md-4 form-section">
+                    <label class="form-label">
+                        First Name <span class="required-mark">*</span>
                     </label>
-                    <input type="text" name="organization_name" id="organization_name" class="form-control"
-                        placeholder="Enter your organization name"
-                        value="<?= htmlspecialchars($_POST['organization_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        autocomplete="organization">
-                    <div id="organizationHelp" class="form-text mt-1">
-                        Required for Organizer accounts.
-                    </div>
-                    <div id="organizationError" class="invalid-feedback">
-                        Organization name is required for Organizer accounts.
-                    </div>
+
+                    <input
+                        type="text"
+                        name="firstname"
+                        class="form-control"
+                        placeholder="First name"
+                        value="<?= htmlspecialchars($_POST['firstname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        required
+                    >
                 </div>
 
+                <div class="col-md-4 form-section">
+                    <label class="form-label">Middle Name</label>
+
+                    <input
+                        type="text"
+                        name="middlename"
+                        class="form-control"
+                        placeholder="Middle name"
+                        value="<?= htmlspecialchars($_POST['middlename'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                </div>
+
+                <div class="col-md-4 form-section">
+                    <label class="form-label">
+                        Last Name <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="lastname"
+                        class="form-control"
+                        placeholder="Last name"
+                        value="<?= htmlspecialchars($_POST['lastname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        required
+                    >
+                </div>
             </div>
 
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary btn-register w-100">
-                    <i class="bi bi-person-check-fill me-2"></i>
-                    Create Account
-                </button>
+            <!-- EMAIL -->
+            <div class="form-section">
+                <label class="form-label">
+                    Email Address <span class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    class="form-control"
+                    placeholder="example@gmail.com"
+                    value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    autocomplete="email"
+                    required
+                >
             </div>
+
+            <!-- CONTACT -->
+            <div class="form-section">
+                <label class="form-label">
+                    Contact Number <span class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="tel"
+                    name="contact"
+                    id="contact"
+                    class="form-control"
+                    placeholder="Enter contact number"
+                    value="<?= htmlspecialchars($_POST['contact'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="form-section">
+                <label class="form-label">
+                    Address <span class="required-mark">*</span>
+                </label>
+
+                <textarea
+                    name="address"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Enter your complete address"
+                    required
+                ><?= htmlspecialchars($_POST['address'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+            </div>
+
+            <!-- ROLE -->
+            <div class="form-section">
+                <label class="form-label">
+                    Account Type <span class="required-mark">*</span>
+                </label>
+
+                <select
+                    name="role"
+                    id="role"
+                    class="form-select"
+                    required
+                >
+                    <option value="">Select account type</option>
+
+                    <option
+                        value="Audience"
+                        <?= (($_POST['role'] ?? '') === 'Audience') ? 'selected' : '' ?>
+                    >
+                        Audience
+                    </option>
+
+                    <option
+                        value="Organizer"
+                        <?= (($_POST['role'] ?? '') === 'Organizer') ? 'selected' : '' ?>
+                    >
+                        Organizer
+                    </option>
+                </select>
+            </div>
+
+            <!-- ORGANIZATION -->
+            <div class="form-section">
+                <label class="form-label" for="organization_name">
+                    Organization Name
+                    <span id="organizationRequired" class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    name="organization_name"
+                    id="organization_name"
+                    class="form-control"
+                    placeholder="Enter your organization name"
+                    value="<?= htmlspecialchars($_POST['organization_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                >
+
+                <small id="organizationHelp" class="text-secondary">
+                    Required for Organizer accounts only.
+                </small>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-section">
+                <label class="form-label">
+                    Password <span class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="form-section">
+                <label class="form-label">
+                    Confirm Password <span class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    class="form-control"
+                    placeholder="Re-enter your password"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-register">
+                Create Account
+            </button>
+
         </form>
 
-        <div class="login-area">
-            <span class="text-muted">Already have an account?</span>
-            <a href="login_user.php" class="login-link ms-1">Login here</a>
-        </div>
+        <p class="login-text">
+            Already have an account?
+            <a href="login_user.php">Login here</a>
+        </p>
+
+        <?php endif; ?>
 
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/js/intlTelInput.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- International Telephone Input -->
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/intlTelInput.min.js"></script>
 
 <script>
-const firstnameInput = document.getElementById('firstname');
-const middlenameInput = document.getElementById('middlename');
-const lastnameInput = document.getElementById('lastname');
-const organizationInput = document.getElementById('organization_name');
-const organizationRequired = document.getElementById('organizationRequired');
-const organizationHelp = document.getElementById('organizationHelp');
-const organizationError = document.getElementById('organizationError');
-const roleInput = document.getElementById('role');
-const registerForm = document.getElementById('registerForm');
-const contactInput = document.getElementById('contact');
-const phonePickerError = document.getElementById('phonePickerError');
+document.addEventListener('DOMContentLoaded', function () {
 
-const redirectUrl = <?= json_encode($redirectUrl) ?>;
-const registrationSucceeded = <?= $success !== '' ? 'true' : 'false' ?>;
+    // ==========================================
+    // ROLE-BASED ORGANIZATION FIELD
+    // ==========================================
 
-/*
- * Successful registration:
- * show the success message first, then redirect based on the registered role.
- */
-if (registrationSucceeded && redirectUrl !== '') {
-    registerForm.style.display = 'none';
-
-    const loginArea = document.querySelector('.login-area');
-    if (loginArea) {
-        loginArea.style.display = 'none';
-    }
-
-    setTimeout(function () {
-        window.location.replace(redirectUrl);
-    }, 2000);
-} else {
-    initializeRegistrationForm();
-}
-
-function initializeRegistrationForm() {
-    if (typeof window.intlTelInput !== 'function') {
-        phonePickerError.classList.remove('d-none');
-        registerForm.querySelector('[type="submit"]').disabled = true;
-        return;
-    }
-
-    const phoneInput = window.intlTelInput(contactInput, {
-        initialCountry: 'ph',
-        nationalMode: false,
-        formatOnDisplay: false,
-        autoPlaceholder: 'off'
-    });
-
-    let currentDialCode = phoneInput.getSelectedCountryData().dialCode;
-
-    if (contactInput.value.trim() === '') {
-        contactInput.value = '+' + currentDialCode;
-    } else {
-        phoneInput.setNumber(contactInput.value);
-        currentDialCode = phoneInput.getSelectedCountryData().dialCode;
-    }
-
-    contactInput.addEventListener('countrychange', function () {
-        const nextDialCode = phoneInput.getSelectedCountryData().dialCode;
-        const currentDigits = contactInput.value.replace(/\D/g, '');
-
-        const localDigits = currentDigits.startsWith(currentDialCode)
-            ? currentDigits.slice(currentDialCode.length)
-            : currentDigits;
-
-        contactInput.value = '+' + nextDialCode + localDigits;
-        currentDialCode = nextDialCode;
-    });
-
-    function validateName(input, required) {
-        const name = input.value.trim();
-
-        if (name === '') {
-            input.classList.toggle('is-invalid', required);
-            return !required;
-        }
-
-        const namePattern = /^[\p{L}]+(?:[ '\-][\p{L}]+)*$/u;
-        const valid = namePattern.test(name);
-
-        input.classList.toggle('is-invalid', !valid);
-        return valid;
-    }
+    const roleInput = document.getElementById('role');
+    const organizationInput = document.getElementById('organization_name');
+    const organizationRequired = document.getElementById('organizationRequired');
+    const organizationHelp = document.getElementById('organizationHelp');
 
     function validateOrganization() {
-        const role = roleInput.value;
-        const organization = organizationInput.value.trim();
 
-        if (role === 'Organizer') {
-            organizationRequired.style.display = 'inline';
+        const isOrganizer = roleInput.value === 'Organizer';
+
+        if (isOrganizer) {
+
+            organizationInput.disabled = false;
             organizationInput.required = true;
-            organizationHelp.textContent = 'Required for Organizer accounts.';
 
-            if (organization === '') {
-                organizationInput.classList.add('is-invalid');
-                organizationError.textContent =
-                    'Organization name is required for Organizer accounts.';
-                return false;
-            }
+            organizationRequired.style.display = 'inline';
 
-            const organizationPattern =
-                /^[\p{L}\p{N}][\p{L}\p{N} .,'&()\-\/]*$/u;
+            organizationHelp.textContent =
+                'Please enter the name of your organization.';
 
-            if (!organizationPattern.test(organization)) {
-                organizationInput.classList.add('is-invalid');
-                organizationError.textContent = 'Please enter a valid organization name.';
-                return false;
-            }
+        } else {
 
-            organizationInput.classList.remove('is-invalid');
-            return true;
+            organizationInput.required = false;
+            organizationInput.disabled = true;
+            organizationInput.value = '';
+
+            organizationRequired.style.display = 'none';
+
+            organizationHelp.textContent =
+                'Organization name is not required for Audience accounts.';
         }
-
-        organizationRequired.style.display = 'none';
-        organizationInput.required = false;
-
-        organizationHelp.textContent = role === 'Audience'
-            ? 'Optional for Audience accounts.'
-            : 'Select an account type first.';
-
-        organizationInput.classList.remove('is-invalid');
-        return true;
     }
 
     roleInput.addEventListener('change', validateOrganization);
 
-    firstnameInput.addEventListener('input', function () {
-        validateName(firstnameInput, true);
+    // Run on initial page load.
+    validateOrganization();
+
+
+    // ==========================================
+    // INTERNATIONAL TELEPHONE INPUT
+    // ==========================================
+
+    const contactInput = document.querySelector('#contact');
+
+    const iti = window.intlTelInput(contactInput, {
+        initialCountry: 'ph',
+        separateDialCode: true,
+        nationalMode: true,
+        autoPlaceholder: 'aggressive',
+        preferredCountries: ['ph', 'us', 'gb', 'sg', 'au'],
+        utilsScript:
+            'https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/utils.js'
     });
 
-    middlenameInput.addEventListener('input', function () {
-        validateName(middlenameInput, false);
-    });
 
-    lastnameInput.addEventListener('input', function () {
-        validateName(lastnameInput, true);
-    });
+    // ==========================================
+    // FORM SUBMISSION
+    // ==========================================
 
-    organizationInput.addEventListener('input', validateOrganization);
+    const registerForm = document.getElementById('registerForm');
 
     registerForm.addEventListener('submit', function (event) {
-        const firstnameValid = validateName(firstnameInput, true);
-        const middlenameValid = validateName(middlenameInput, false);
-        const lastnameValid = validateName(lastnameInput, true);
-        const organizationValid = validateOrganization();
 
-        const phoneDigits = contactInput.value.replace(/\D/g, '');
-        const phoneValid = /^\+[1-9]\d{6,14}$/.test('+' + phoneDigits);
-        const contactError = document.getElementById('contactError');
+        // Ensure organization field follows the selected role.
+        validateOrganization();
 
-        if (phoneValid) {
-            contactInput.value = '+' + phoneDigits;
-            contactInput.classList.remove('is-invalid');
-            contactError.style.display = 'none';
-        } else {
-            contactInput.classList.add('is-invalid');
-            contactError.style.display = 'block';
+        // Save the complete international phone number.
+        if (iti.getNumber()) {
+            contactInput.value = iti.getNumber();
         }
 
+        // Validate phone number if the library utilities are loaded.
         if (
-            !firstnameValid ||
-            !middlenameValid ||
-            !lastnameValid ||
-            !organizationValid ||
-            !phoneValid
+            window.intlTelInputUtils &&
+            contactInput.value.trim() !== '' &&
+            !iti.isValidNumber()
         ) {
             event.preventDefault();
 
-            if (!firstnameValid) {
-                firstnameInput.focus();
-            } else if (!middlenameValid) {
-                middlenameInput.focus();
-            } else if (!lastnameValid) {
-                lastnameInput.focus();
-            } else if (!organizationValid) {
-                organizationInput.focus();
-            } else {
-                contactInput.focus();
-            }
+            alert('Please enter a valid contact number.');
+
+            contactInput.focus();
+            return;
         }
+
     });
 
-    validateOrganization();
-}
+});
 </script>
 
 </body>

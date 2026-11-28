@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once '../config/db.php';
@@ -83,7 +84,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $event_date = trim($_POST['event_date'] ?? '');
     $end_date = trim($_POST['end_date'] ?? '');
     $location = mysqli_real_escape_string($conn, trim($_POST['location'] ?? ''));
-    $status = trim($_POST['status'] ?? '');
+   $status = trim($_POST['status'] ?? '');
+
+$allowed_statuses = ['Upcoming', 'Ongoing', 'Ended'];
+
+if (!in_array($status, $allowed_statuses, true)) {
+    $error = 'Invalid event status selected.';
+}
     $safe_category = mysqli_real_escape_string($conn, $category);
 
     // === HANDLE IMAGE UPLOAD ===

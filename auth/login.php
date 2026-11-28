@@ -137,96 +137,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login | Event System</title>
-
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    >
-
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/auth/login.css">
-
 </head>
-
-
 <body>
 
-
-<div class="login-wrapper">
-
-    <div class="card shadow login-card">
-
-
-
-        <div class="login-header">
-
-            <div class="admin-icon">
-                🔐
-            </div>
-
-            <h3>
-                Admin Login
-            </h3>
-
-            <p>
-                 Event System
-            </p>
-
+<div class="login-page-wrapper">
+    <!-- LEFT PANEL — MAIN LOGIN BOX -->
+    <div class="login-left-panel">
+        <div class="login-branding">
+            <h1>Event System</h1>
+            <h2>Admin Portal</h2>
+            <p>Sign in to access the administration dashboard</p>
         </div>
 
+        <hr class="divider-line">
 
-        <div class="login-body">
-
-
+        <div class="login-form-container">
             <?php if ($error !== ''): ?>
-
-                <div
-                    class="alert alert-danger"
-                    role="alert"
-                >
+                <div class="alert alert-danger" role="alert">
                     <?= htmlspecialchars(
                         $error,
                         ENT_QUOTES,
                         'UTF-8'
                     ); ?>
                 </div>
-
             <?php endif; ?>
 
-
-            <form
-                method="POST"
-                action="login.php"
-            >
-
-
-                <div class="mb-3">
-
-                    <label
-                        for="email"
-                        class="form-label"
-                    >
-                        Admin Email
-                    </label>
-
+            <form method="POST" action="login.php">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user input-icon"></i>
                     <input
                         type="text"
                         id="email"
                         name="email"
-                        class="form-control"
-                        placeholder="Enter admin email"
+                        class="form-input"
+                        placeholder="Admin Email"
                         value="<?= htmlspecialchars(
                             $_POST['email'] ?? '',
                             ENT_QUOTES,
@@ -235,58 +186,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="email"
                         required
                     >
-
                 </div>
 
-
-                <div class="mb-3">
-
-                    <label
-                        for="password"
-                        class="form-label"
-                    >
-                        Password
-                    </label>
-
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        class="form-control"
-                        placeholder="Enter admin password"
+                        class="form-input"
+                        placeholder="Password"
                         autocomplete="current-password"
                         required
                     >
-
                 </div>
 
-
-                <button
-                    type="submit"
-                    class="btn btn-primary login-btn w-100"
-                >
-                    Login as Admin
+                <button type="submit" class="login-submit-btn">
+                    Log In
                 </button>
-
-
-                <div class="admin-note">
-
-                    This login is restricted to
-                    authorized administrators.
-
-                </div>
-
-
             </form>
 
-
+            <p class="login-note">Restricted to authorized administrators only.</p>
         </div>
-
     </div>
 
+    <!-- RIGHT PANELS — SIDE INFO -->
+    <div class="login-right-panels">
+        <div class="panel-card top-panel">
+            <h3>Event System</h3>
+            <p>MANAGE EVENTS.<br>OVERSEE USERS.<br>BUILD EXPERIENCES.</p>
+            <p class="panel-subtext">Administrator Control Panel</p>
+        </div>
+
+        <div class="panel-card bottom-panel">
+            <h3>Event System</h3>
+            <p>POWER THE SYSTEM.<br>MANAGE WITH<br>CONFIDENCE AND<br>EFFICIENCY.</p>
+            <hr class="accent-line">
+        </div>
+    </div>
 </div>
 
-
 </body>
-
 </html>

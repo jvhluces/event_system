@@ -1,1068 +1,1387 @@
-/* =====================================================
-           GLOBAL
-        ===================================================== */
 
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-
-            font-family:
-                Inter,
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                sans-serif;
-
-            background: #f5f7fb;
-
-            color: #172033;
-
-            overflow: hidden;
-        }
-
-
-        /* =====================================================
-           SIDEBAR
-           SAME STRUCTURE AS ADMIN DASHBOARD
-        ===================================================== */
-
-        .sidebar {
-
-            position: fixed;
-
-            top: 0;
-            left: 0;
-            bottom: 0;
-
-            width: 272px;
-
-            background: #111827;
-
-            color: #ffffff;
-
-            z-index: 1000;
-
-            display: flex;
-
-            flex-direction: column;
-
-            overflow-y: auto;
-
-            overflow-x: hidden;
-
-            border-right: 1px solid #1f2937;
-        }
-
-
-        /* =====================================================
-           SIDEBAR BRAND
-        ===================================================== */
-
-        .sidebar-brand {
-
-            height: 78px;
-
-            padding: 0 25px;
-
-            display: flex;
-
-            align-items: center;
-
-            border-bottom: 1px solid #253044;
-
-            flex-shrink: 0;
-        }
-
-        .brand-icon {
-
-            width: 25px;
-
-            height: 25px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            color: #3b82f6;
-
-            font-size: 21px;
-
-            margin-right: 8px;
-        }
-
-        .brand-title {
-
-            color: #f8fafc;
-
-            font-size: 17px;
-
-            font-weight: 700;
-
-            line-height: 1.1;
-
-            white-space: nowrap;
-        }
-
-        .brand-subtitle {
-
-            display: block;
-
-            margin-top: 5px;
-
-            color: #9ca3af;
-
-            font-size: 11px;
-
-            font-weight: 400;
-
-        }
-
-
-        /* =====================================================
-           ADMIN PROFILE
-        ===================================================== */
-
-        .admin-profile {
-
-            padding: 22px 20px 23px;
-
-            text-align: center;
-
-            border-bottom: 1px solid #253044;
-
-            flex-shrink: 0;
-        }
-
-        .admin-avatar {
-
-            width: 66px;
-
-            height: 66px;
-
-            margin: 0 auto 13px;
-
-            border-radius: 50%;
-
-            background: #2563eb;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            color: #ffffff;
-
-            font-size: 27px;
-
-            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.35);
-        }
-
-        .admin-name {
-
-            color: #ffffff;
-
-            font-size: 15px;
-
-            font-weight: 700;
-
-            margin-bottom: 3px;
-        }
-
-        .admin-role {
-
-            color: #9ca3af;
-
-            font-size: 12px;
-        }
-
-
-        /* =====================================================
-           SIDEBAR MENU
-        ===================================================== */
-
-        .sidebar-menu {
-
-            flex: 1;
-
-            padding: 22px 17px 12px;
-        }
-
-        .menu-section {
-
-            color: #6b7280;
-
-            font-size: 10px;
-
-            font-weight: 700;
-
-            letter-spacing: 0.08em;
-
-            text-transform: uppercase;
-
-            margin: 0 0 10px 12px;
-        }
-
-
-        /* =====================================================
-           SIDEBAR LINKS
-        ===================================================== */
-
-        .sidebar-link {
-
-            width: 100%;
-
-            min-height: 51px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 13px;
-
-            padding: 0 15px;
-
-            margin-bottom: 3px;
-
-            border-radius: 9px;
-
-            color: #d1d5db;
-
-            text-decoration: none;
-
-            font-size: 14px;
-
-            font-weight: 500;
-
-            transition:
-                background 0.2s ease,
-                color 0.2s ease;
-        }
-
-        .sidebar-link i {
-
-            width: 20px;
-
-            font-size: 18px;
-
-            text-align: center;
-
-            flex-shrink: 0;
-        }
-
-        .sidebar-link:hover {
-
-            background: #1d2636;
-
-            color: #ffffff;
-        }
-
-        .sidebar-link.active {
-
-            background: #2563eb;
-
-            color: #ffffff;
-
-            box-shadow:
-                0 3px 8px rgba(37, 99, 235, 0.25);
-        }
-
-
-        /* =====================================================
-           SYSTEM SECTION
-        ===================================================== */
-
-        .system-section {
-
-            margin-top: 14px;
-
-            padding-top: 22px;
-
-            border-top: 1px solid #253044;
-        }
-
-
-        /* =====================================================
-           SIDEBAR LOGOUT
-           SAME POSITION AS SCREENSHOT
-        ===================================================== */
-
-        .sidebar-logout {
-
-            padding: 12px 17px 20px;
-
-            border-top: 1px solid #253044;
-
-            flex-shrink: 0;
-        }
-
-        .logout-link {
-
-            width: 100%;
-
-            min-height: 50px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 13px;
-
-            padding: 0 15px;
-
-            border-radius: 9px;
-
-            color: #f87171;
-
-            text-decoration: none;
-
-            font-size: 14px;
-
-            font-weight: 500;
-
-            transition:
-                background 0.2s ease,
-                color 0.2s ease;
-        }
-
-        .logout-link i {
-
-            width: 20px;
-
-            font-size: 18px;
-
-            text-align: center;
-        }
-
-        .logout-link:hover {
-
-            background: rgba(239, 68, 68, 0.10);
-
-            color: #fca5a5;
-        }
-
-
-        /* =====================================================
-           MAIN AREA
-        ===================================================== */
-
-        .main-area {
-
-            margin-left: 272px;
-
-            height: 100vh;
-
-            min-width: 0;
-
-            display: flex;
-
-            flex-direction: column;
-        }
-
-
-        /* =====================================================
-           TOPBAR
-           SAME AS SCREENSHOT
-        ===================================================== */
-
-        .topbar {
-
-            height: 74px;
-
-            background: #ffffff;
-
-            border-bottom: 1px solid #e5e7eb;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            padding: 0 28px;
-
-            flex-shrink: 0;
-        }
-
-        .topbar-title {
-
-            margin: 0;
-
-            color: #172033;
-
-            font-size: 21px;
-
-            font-weight: 700;
-
-            line-height: 1.2;
-        }
-
-        .topbar-subtitle {
-
-            color: #94a3b8;
-
-            font-size: 12px;
-
-            margin-top: 5px;
-        }
-
-        .admin-indicator {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            color: #64748b;
-
-            font-size: 14px;
-        }
-
-        .admin-indicator i {
-
-            color: #2563eb;
-
-            font-size: 22px;
-        }
-
-
-        /* =====================================================
-           CONTENT
-        ===================================================== */
-
-        .content-area {
-
-            flex: 1;
-
-            overflow-y: auto;
-
-            padding: 28px;
-
-            min-height: 0;
-        }
-
-
-        /* =====================================================
-           CONTENT HEADER
-        ===================================================== */
-
-        .content-heading {
-
-            display: flex;
-
-            align-items: flex-start;
-
-            justify-content: space-between;
-
-            gap: 20px;
-
-            margin-bottom: 24px;
-        }
-
-        .content-heading h1 {
-
-            margin: 0;
-
-            color: #172033;
-
-            font-size: 27px;
-
-            font-weight: 700;
-        }
-
-        .content-heading p {
-
-            margin: 6px 0 0;
-
-            color: #7b8798;
-
-            font-size: 13px;
-        }
-
-
-        /* =====================================================
-           STAT CARDS
-        ===================================================== */
-
-        .stat-card {
-
-            height: 100%;
-
-            background: #ffffff;
-
-            border: 1px solid #e1e6ed;
-
-            border-radius: 14px;
-
-            box-shadow:
-                0 2px 8px rgba(15, 23, 42, 0.035);
-        }
-
-        .stat-card-body {
-
-            min-height: 116px;
-
-            padding: 21px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-        }
-
-        .stat-label {
-
-            color: #64748b;
-
-            font-size: 12px;
-
-            margin-bottom: 9px;
-        }
-
-        .stat-value {
-
-            color: #172033;
-
-            font-size: 28px;
-
-            font-weight: 700;
-
-            line-height: 1;
-        }
-
-        .stat-icon {
-
-            width: 50px;
-
-            height: 50px;
-
-            border-radius: 12px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 22px;
-        }
-
-        .stat-icon.blue {
-
-            background: #eff6ff;
-
-            color: #2563eb;
-        }
-
-        .stat-icon.green {
-
-            background: #ecfdf5;
-
-            color: #059669;
-        }
-
-        .stat-icon.orange {
-
-            background: #fff7ed;
-
-            color: #ea580c;
-        }
-
-
-        /* =====================================================
-           TABLE CARD
-        ===================================================== */
-
-        .table-card {
-
-            margin-top: 28px;
-
-            background: #ffffff;
-
-            border: 1px solid #e1e6ed;
-
-            border-radius: 14px;
-
-            box-shadow:
-                0 2px 8px rgba(15, 23, 42, 0.035);
-
-            overflow: hidden;
-        }
-
-        .table-card-header {
-
-            min-height: 84px;
-
-            padding: 20px 22px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            gap: 15px;
-
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .table-title {
-
-            margin: 0;
-
-            color: #172033;
-
-            font-size: 17px;
-
-            font-weight: 700;
-        }
-
-        .table-title i {
-
-            color: #059669;
-
-            margin-right: 8px;
-        }
-
-        .table-description {
-
-            margin: 5px 0 0;
-
-            color: #94a3b8;
-
-            font-size: 12px;
-        }
-
-        .join-count {
-
-            padding: 6px 10px;
-
-            background: #ecfdf5;
-
-            color: #047857;
-
-            border-radius: 6px;
-
-            font-size: 11px;
-
-            font-weight: 700;
-
-            white-space: nowrap;
-        }
-
-
-        /* =====================================================
-           TABLE
-        ===================================================== */
-
-        .table-wrapper {
-
-            padding: 0 20px 20px;
-
-            overflow-x: auto;
-        }
-
-        #audienceTable {
-
-            width: 100% !important;
-
-            margin-top: 0 !important;
-        }
-
-        #audienceTable thead th {
-
-            background: #f8fafc;
-
-            color: #334155;
-
-            border-bottom: 1px solid #dce3eb;
-
-            font-size: 12px;
-
-            font-weight: 700;
-
-            white-space: nowrap;
-
-            padding: 13px 11px;
-        }
-
-        #audienceTable tbody td {
-
-            color: #475569;
-
-            font-size: 12px;
-
-            padding: 13px 11px;
-
-            vertical-align: middle;
-
-            border-bottom: 1px solid #eef2f7;
-        }
-
-        #audienceTable tbody tr:hover {
-
-            background: #f8fafc;
-        }
-
-        .event-name {
-
-            color: #172033;
-
-            font-size: 13px;
-
-            font-weight: 700;
-
-            margin-bottom: 3px;
-        }
-
-        .small-muted {
-
-            color: #94a3b8;
-
-            font-size: 11px;
-        }
-
-
-        /* =====================================================
-           BADGES
-        ===================================================== */
-
-        .category-badge {
-
-            display: inline-block;
-
-            padding: 5px 8px;
-
-            background: #f1f5f9;
-
-            color: #475569;
-
-            border-radius: 5px;
-
-            font-size: 10px;
-
-            font-weight: 600;
-
-            white-space: nowrap;
-        }
-
-        .status-badge {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            gap: 5px;
-
-            padding: 5px 8px;
-
-            border-radius: 15px;
-
-            font-size: 10px;
-
-            font-weight: 700;
-
-            white-space: nowrap;
-        }
-
-        .status-upcoming {
-
-            background: #dcfce7;
-
-            color: #15803d;
-        }
-
-        .status-ongoing {
-
-            background: #fff7ed;
-
-            color: #c2410c;
-        }
-
-        .status-ended {
-
-            background: #f1f5f9;
-
-            color: #64748b;
-        }
-
-        .status-other {
-
-            background: #e5e7eb;
-
-            color: #475569;
-        }
-
-
-        /* =====================================================
-           ACTION BUTTON
-        ===================================================== */
-
-        .view-event-btn {
-
-            width: 34px;
-
-            height: 34px;
-
-            display: inline-flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            background: #eff6ff;
-
-            color: #2563eb;
-
-            border: 1px solid #dbeafe;
-
-            border-radius: 7px;
-
-            text-decoration: none;
-
-            transition: all 0.2s ease;
-        }
-
-        .view-event-btn:hover {
-
-            background: #2563eb;
-
-            color: #ffffff;
-        }
-
-
-        /* =====================================================
-           DATATABLES
-        ===================================================== */
-
-        .dataTables_wrapper {
-
-            padding-top: 18px;
-        }
-
-        .dataTables_wrapper .dataTables_length,
-        .dataTables_wrapper .dataTables_filter {
-
-            margin-bottom: 15px;
-        }
-
-        .dataTables_wrapper label {
-
-            color: #64748b;
-
-            font-size: 12px;
-        }
-
-        .dataTables_wrapper select,
-        .dataTables_wrapper input {
-
-            border: 1px solid #d5dce5;
-
-            border-radius: 7px;
-
-            padding: 6px 9px;
-
-            color: #475569;
-
-            background: #ffffff;
-
-            font-size: 12px;
-
-            outline: none;
-        }
-
-        .dataTables_wrapper input:focus,
-        .dataTables_wrapper select:focus {
-
-            border-color: #2563eb;
-
-            box-shadow:
-                0 0 0 3px rgba(37, 99, 235, 0.08);
-        }
-
-        .dataTables_wrapper .dataTables_info {
-
-            color: #94a3b8;
-
-            font-size: 11px;
-
-            padding-top: 15px;
-        }
-
-        .dataTables_wrapper .dataTables_paginate {
-
-            padding-top: 10px;
-        }
-
-        .dataTables_wrapper .dataTables_paginate .paginate_button {
-
-            font-size: 11px;
-
-            border-radius: 6px !important;
-        }
-
-        .dataTables_wrapper
-        .dataTables_paginate
-        .paginate_button.current {
-
-            background: #2563eb !important;
-
-            border-color: #2563eb !important;
-
-            color: #ffffff !important;
-        }
-
-
-        /* =====================================================
-           MOBILE
-        ===================================================== */
-
-        .mobile-menu-btn {
-
-            display: none;
-
-            width: 38px;
-
-            height: 38px;
-
-            border: 1px solid #e2e8f0;
-
-            background: #ffffff;
-
-            color: #334155;
-
-            border-radius: 8px;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 20px;
-        }
-
-        .sidebar-overlay {
-
-            display: none;
-
-            position: fixed;
-
-            inset: 0;
-
-            background: rgba(15, 23, 42, 0.45);
-
-            z-index: 999;
-        }
-
-
-        @media (max-width: 1000px) {
-
-            .sidebar {
-
-                transform: translateX(-100%);
-
-                transition: transform 0.25s ease;
-            }
-
-            .sidebar.open {
-
-                transform: translateX(0);
-            }
-
-            .sidebar-overlay.open {
-
-                display: block;
-            }
-
-            .main-area {
-
-                margin-left: 0;
-            }
-
-            .mobile-menu-btn {
-
-                display: inline-flex;
-            }
-
-            .topbar {
-
-                padding: 0 18px;
-            }
-
-            .content-area {
-
-                padding: 20px;
-            }
-        }
-
-
-        @media (max-width: 650px) {
-
-            .admin-indicator span {
-
-                display: none;
-            }
-
-            .content-heading {
-
-                flex-direction: column;
-            }
-
-            .content-heading h1 {
-
-                font-size: 23px;
-            }
-
-            .table-card-header {
-
-                align-items: flex-start;
-
-                flex-direction: column;
-            }
-
-        }
-
-/* Shared admin sidebar, matched to the organizer navigation palette. */
-.admin-sidebar { width: 262px; }
-.admin-sidebar { background: linear-gradient(155deg,#112b4d 0%,#0e2341 100%); color: #fff; border-right: 1px solid rgba(255,255,255,.08); }
-.admin-sidebar .sidebar-brand { display: flex; min-height: 78px; height: auto; flex: 0 0 78px; align-items: center; padding: 0 26px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.admin-sidebar .sidebar-brand-title img { display: block; width: 160px; max-width: 100%; max-height: 44px; height: auto; object-fit: contain; object-position: left center; }
-.admin-sidebar .admin-profile { min-height: 96px; padding: 19px 25px; display: flex; flex: 0 0 96px; flex-direction: row; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
-.admin-sidebar .admin-avatar { display: grid; width: 47px; height: 47px; flex: 0 0 47px; place-items: center; margin: 0; border: 2px solid rgba(255,255,255,.78); border-radius: 50%; background: linear-gradient(135deg,#4d7fe0,#2a58b6); color: #fff; font-size: 18px; box-shadow: none; }
-.admin-sidebar .admin-profile-info { min-width: 0; }
-.admin-sidebar .admin-name { overflow: hidden; color: #fff; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.admin-sidebar .admin-role { margin-top: 3px; color: rgba(255,255,255,.66); font-size: 12px; }
-.admin-sidebar .sidebar-menu { flex: 1; padding: 8px 15px 15px; overflow-y: auto; }
-.admin-sidebar .sidebar-label { padding: 10px 12px 7px; color: rgba(255,255,255,.45); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-.admin-sidebar .sidebar-link { min-height: 47px; gap: 14px; margin: 0 0 4px; padding: 11px 14px; border-radius: 11px; color: rgba(255,255,255,.82); font-size: 14px; font-weight: 500; text-decoration: none; }
-.admin-sidebar .sidebar-link i { width: 22px; flex: 0 0 22px; color: rgba(235,242,255,.8); font-size: 18px; text-align: center; }
-.admin-sidebar .sidebar-link:hover { transform: translateX(2px); background: rgba(255,255,255,.09); color: #fff; }
-.admin-sidebar .sidebar-link.active { background: linear-gradient(100deg,rgba(91,132,194,.44),rgba(91,132,194,.22)); color: #fff; font-weight: 650; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
-.admin-sidebar .sidebar-link.active i { color: #fff; }
-.admin-sidebar .sidebar-divider { height: 1px; margin: 12px 11px; background: rgba(255,255,255,.14); }
-.admin-sidebar .sidebar-link.logout-link { color: rgba(255,255,255,.82); }
-.admin-sidebar .sidebar-link.logout-link:hover { background: rgba(239,68,68,.13); }
-.admin-sidebar .sidebar-close { display: none; position: absolute; top: 10px; right: 10px; margin: 0; }
-.sidebar-toggle { display: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #edf3fc; color: #17365f; font-size: 22px; }
-.sidebar-overlay { position: fixed; inset: 0; z-index: 1040; display: none; background: rgba(10,30,55,.45); backdrop-filter: blur(2px); }
-.main-area { margin-left: 262px; }
+/* =========================================================
+   EVENT AUDIENCE — ADMIN DASHBOARD
+   Full CSS Replacement
+========================================================= */
+
+/* =========================================================
+   1. ROOT VARIABLES
+========================================================= */
+:root {
+    --bg: #141719;
+    --bg-2: #181c1e;
+    --surface: #1c2022;
+    --surface-2: #242b2e;
+    --line: #333b3f;
+    --line-2: #444c50;
+
+    --green: #00ff88;
+    --green-dark: #00e078;
+    --green-soft: rgba(0, 255, 136, .12);
+
+    --text: #ffffff;
+    --muted: #aab2b5;
+    --muted-2: #7d8689;
+
+    --blue: #60a5fa;
+    --orange: #fb923c;
+    --red: #f87171;
+
+    --radius: 4px;
+    --shadow-sm: 0 4px 16px rgba(0, 0, 0, .25);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, .45);
+    --transition: .22s ease;
+
+    --sidebar-width: 262px;
+    --topbar-height: 74px;
+}
+
+/* =========================================================
+   2. GLOBAL RESET
+========================================================= */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    overflow-x: hidden;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+/* =========================================================
+   3. SIDEBAR
+========================================================= */
+.sidebar,
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--bg-2);
+    color: var(--text);
+
+    border-right: 1px solid var(--line);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    transition: var(--transition);
+}
+
+/* =========================================================
+   4. SIDEBAR BRAND
+========================================================= */
+.sidebar-brand {
+    height: 78px;
+    min-height: 78px;
+    flex: 0 0 78px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 25px;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.brand-icon {
+    width: 25px;
+    height: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 8px;
+
+    color: var(--green);
+    font-size: 21px;
+}
+
+.brand-title {
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.brand-subtitle {
+    display: block;
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* Shared admin sidebar logo */
+.admin-sidebar .sidebar-brand {
+    display: flex;
+    min-height: 78px;
+    height: auto;
+    flex: 0 0 78px;
+    align-items: center;
+    padding: 0 26px;
+}
+
+.admin-sidebar .sidebar-brand-title img {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    max-height: 44px;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+}
+
+/* =========================================================
+   5. ADMIN PROFILE
+========================================================= */
+.admin-profile {
+    padding: 22px 20px 23px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+}
+
+.admin-avatar {
+    width: 66px;
+    height: 66px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 13px;
+
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--bg);
+
+    font-size: 27px;
+    box-shadow: 0 5px 15px rgba(0, 255, 136, .25);
+}
+
+.admin-name {
+    margin-bottom: 3px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-role {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Horizontal profile variant */
+.admin-sidebar .admin-profile {
+    min-height: 96px;
+    padding: 19px 25px;
+
+    display: flex;
+    flex: 0 0 96px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+.admin-sidebar .admin-avatar {
+    display: grid;
+    width: 47px;
+    height: 47px;
+    flex: 0 0 47px;
+    place-items: center;
+
+    margin: 0;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+
+    background: var(--green);
+    color: var(--bg);
+
+    font-size: 18px;
+    box-shadow: none;
+}
+
+.admin-sidebar .admin-profile-info {
+    min-width: 0;
+}
+
+.admin-sidebar .admin-name {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-sidebar .admin-role {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================================
+   6. SIDEBAR MENU
+========================================================= */
+.sidebar-menu {
+    flex: 1;
+    min-height: 0;
+    padding: 22px 17px 12px;
+}
+
+.menu-section,
+.sidebar-label {
+    margin: 0 0 10px 12px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.admin-sidebar .sidebar-menu {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 15px 15px;
+    overflow-y: auto;
+}
+
+.admin-sidebar .sidebar-label {
+    padding: 10px 12px 7px;
+    margin: 0;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .12em;
+}
+
+/* =========================================================
+   7. SIDEBAR LINKS
+========================================================= */
+.sidebar-link {
+    width: 100%;
+    min-height: 51px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 0 15px;
+    margin-bottom: 3px;
+
+    border-radius: var(--radius);
+
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: var(--transition);
+}
+
+.sidebar-link i {
+    width: 20px;
+    flex-shrink: 0;
+    font-size: 18px;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.sidebar-link.active {
+    background: var(--green);
+    color: var(--bg);
+    box-shadow: 0 3px 8px rgba(0, 255, 136, .2);
+}
+
+.admin-sidebar .sidebar-link {
+    min-height: 47px;
+    gap: 14px;
+    margin: 0 0 4px;
+    padding: 11px 14px;
+
+    border-radius: var(--radius);
+
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-sidebar .sidebar-link i {
+    width: 22px;
+    flex: 0 0 22px;
+    color: var(--muted);
+    font-size: 18px;
+    text-align: center;
+}
+
+.admin-sidebar .sidebar-link:hover {
+    transform: translateX(2px);
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.admin-sidebar .sidebar-link.active {
+    background: var(--green);
+    color: var(--bg);
+    font-weight: 650;
+    box-shadow: inset 0 0 0 1px rgba(0, 255, 136, .2);
+}
+
+.admin-sidebar .sidebar-link.active i {
+    color: var(--bg);
+}
+
+/* =========================================================
+   8. SIDEBAR SYSTEM / LOGOUT
+========================================================= */
+.system-section {
+    margin-top: 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+.sidebar-logout {
+    padding: 12px 17px 20px;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+}
+
+.logout-link {
+    width: 100%;
+    min-height: 50px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 0 15px;
+
+    border-radius: var(--radius);
+
+    color: var(--red);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: var(--transition);
+}
+
+.logout-link i {
+    width: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+
+.logout-link:hover {
+    background: rgba(239, 68, 68, .10);
+    color: #fca5a5;
+}
+
+.admin-sidebar .sidebar-divider {
+    height: 1px;
+    margin: 12px 11px;
+    background: var(--line);
+}
+
+.admin-sidebar .sidebar-link.logout-link {
+    color: var(--red);
+}
+
+.admin-sidebar .sidebar-link.logout-link:hover {
+    background: rgba(239, 68, 68, .10);
+    color: #fca5a5;
+}
+
+/* =========================================================
+   9. MAIN AREA — IMPORTANT LAYOUT FIX
+========================================================= */
+.main-area {
+    width: calc(100% - var(--sidebar-width));
+    max-width: calc(100% - var(--sidebar-width));
+    min-width: 0;
+
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+
+    margin-left: var(--sidebar-width);
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+/* =========================================================
+   10. TOPBAR
+========================================================= */
+.topbar {
+    width: 100%;
+    min-width: 0;
+
+    height: var(--topbar-height);
+    min-height: var(--topbar-height);
+    flex: 0 0 var(--topbar-height);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 0 28px;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.topbar-subtitle {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.admin-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--muted);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.admin-indicator i {
+    color: var(--green);
+    font-size: 22px;
+}
+
+/* =========================================================
+   11. CONTENT AREA
+========================================================= */
+.content-area {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    flex: 1 1 auto;
+
+    padding: 28px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+}
+
+.content-area::-webkit-scrollbar {
+    width: 7px;
+}
+
+.content-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.content-area::-webkit-scrollbar-thumb {
+    background: var(--line-2);
+    border-radius: 10px;
+}
+
+/* =========================================================
+   12. CONTENT HEADER
+========================================================= */
+.content-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.content-heading h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.content-heading p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   13. BOOTSTRAP ROW / STAT CARDS
+========================================================= */
+.content-area > .row {
+    width: auto;
+    max-width: 100%;
+    margin-top: 0;
+}
+
+.content-area .row > [class*="col-"] {
+    min-width: 0;
+}
+
+.stat-card {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow-sm);
+
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    border-color: var(--line-2);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card-body {
+    min-height: 116px;
+    padding: 21px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.stat-label {
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-value {
+    color: var(--text);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: var(--radius);
+    font-size: 22px;
+}
+
+.stat-icon.blue {
+    background: rgba(96, 165, 250, .15);
+    color: var(--blue);
+}
+
+.stat-icon.green {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.stat-icon.orange {
+    background: rgba(251, 146, 60, .15);
+    color: var(--orange);
+}
+
+/* =========================================================
+   14. TABLE CARD
+========================================================= */
+.table-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    margin-top: 28px;
+
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.table-card-header {
+    min-height: 84px;
+    padding: 20px 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.table-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.table-title i {
+    margin-right: 8px;
+    color: var(--green);
+}
+
+.table-description {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.join-count {
+    padding: 6px 10px;
+
+    background: var(--green-soft);
+    color: var(--green);
+
+    border-radius: var(--radius);
+
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   15. TABLE WRAPPER
+========================================================= */
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0 20px 20px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    height: 7px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: var(--surface-2);
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--line-2);
+    border-radius: 10px;
+}
+
+#audienceTable {
+    width: 100% !important;
+    min-width: 1100px;
+    margin-top: 0 !important;
+    border-collapse: collapse;
+}
+
+#audienceTable thead th {
+    padding: 13px 11px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    border-bottom: 1px solid var(--line);
+
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#audienceTable tbody td {
+    padding: 13px 11px;
+
+    color: var(--text);
+
+    border-bottom: 1px solid var(--line);
+
+    font-size: 12px;
+    vertical-align: middle;
+
+    overflow-wrap: anywhere;
+}
+
+#audienceTable tbody tr {
+    background: transparent;
+    transition: var(--transition);
+}
+
+#audienceTable tbody tr:hover {
+    background: var(--surface-2);
+}
+
+#audienceTable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* =========================================================
+   16. TABLE TEXT
+========================================================= */
+.event-name {
+    margin-bottom: 3px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.small-muted {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =========================================================
+   17. CATEGORY / STATUS BADGES
+========================================================= */
+.category-badge {
+    display: inline-block;
+    padding: 5px 8px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    border-radius: var(--radius);
+
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 5px 8px;
+
+    border-radius: 15px;
+
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-badge i {
+    font-size: 6px;
+}
+
+.status-upcoming {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.status-ongoing {
+    background: rgba(251, 146, 60, .15);
+    color: var(--orange);
+}
+
+.status-ended {
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+.status-other {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+/* =========================================================
+   18. VIEW EVENT BUTTON
+========================================================= */
+.view-event-btn {
+    width: 34px;
+    height: 34px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(96, 165, 250, .15);
+    color: var(--blue);
+
+    border: 1px solid rgba(96, 165, 250, .25);
+    border-radius: var(--radius);
+
+    text-decoration: none;
+
+    transition: var(--transition);
+}
+
+.view-event-btn:hover {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg);
+}
+
+/* =========================================================
+   19. DATATABLES
+========================================================= */
+.dataTables_wrapper {
+    width: 100%;
+    min-width: 0;
+    padding-top: 18px;
+}
+
+.dataTables_wrapper .row {
+    width: auto;
+    max-width: 100%;
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    min-width: 0;
+    margin-bottom: 15px;
+}
+
+.dataTables_wrapper label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dataTables_wrapper select,
+.dataTables_wrapper input {
+    max-width: 100%;
+    padding: 6px 9px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    font-size: 12px;
+    outline: none;
+}
+
+.dataTables_wrapper input:focus,
+.dataTables_wrapper select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(0, 255, 136, .15);
+}
+
+.dataTables_wrapper .dataTables_info {
+    padding-top: 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    padding-top: 10px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--muted) !important;
+    font-size: 11px;
+    border-radius: var(--radius) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--surface-2) !important;
+    border-color: var(--line-2) !important;
+    color: var(--text) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: var(--green) !important;
+    border-color: var(--green) !important;
+    color: var(--bg) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+    color: var(--muted-2) !important;
+}
+
+/* =========================================================
+   20. MOBILE MENU BUTTON
+========================================================= */
+.mobile-menu-btn,
+.sidebar-toggle {
+    display: none;
+
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.admin-sidebar .sidebar-close {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+}
+
+/* =========================================================
+   21. SIDEBAR OVERLAY
+========================================================= */
+.sidebar-overlay {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(2px);
+}
+
+.sidebar-overlay.open,
+.sidebar-overlay.show {
+    display: block;
+}
+
+/* =========================================================
+   22. TABLET / MOBILE LAYOUT
+========================================================= */
 @media (max-width: 1000px) {
-    .admin-sidebar { width: min(262px,86vw); transform: translateX(-105%); }
-    .admin-sidebar.open { transform: translateX(0); }
-    .admin-sidebar .sidebar-close,.sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; }
-    .sidebar-overlay.show,.sidebar-overlay.open { display: block; }
-    .main-area { margin-left: 0; }
+    .sidebar,
+    .admin-sidebar {
+        width: min(262px, 86vw);
+        transform: translateX(-105%);
+    }
+
+    .sidebar.open,
+    .admin-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main-area {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+    }
+
+    .mobile-menu-btn,
+    .sidebar-toggle {
+        display: inline-flex;
+    }
+
+    .admin-sidebar .sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .topbar {
+        padding: 0 18px;
+    }
+
+    .content-area {
+        padding: 22px;
+    }
+}
+
+/* =========================================================
+   23. SMALL TABLETS / PHONES
+========================================================= */
+@media (max-width: 650px) {
+    .topbar {
+        height: 68px;
+        min-height: 68px;
+        flex-basis: 68px;
+        gap: 10px;
+    }
+
+    .topbar-title {
+        font-size: 18px;
+    }
+
+    .topbar-subtitle {
+        font-size: 11px;
+    }
+
+    .admin-indicator span {
+        display: none;
+    }
+
+    .admin-indicator i {
+        font-size: 20px;
+    }
+
+    .content-area {
+        padding: 16px;
+    }
+
+    .content-heading {
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .content-heading h1 {
+        font-size: 23px;
+    }
+
+    .content-heading p {
+        font-size: 12px;
+    }
+
+    .table-card {
+        margin-top: 20px;
+    }
+
+    .table-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 17px;
+    }
+
+    .table-wrapper {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .stat-card-body {
+        padding: 17px;
+    }
+
+    .stat-value {
+        font-size: 25px;
+    }
+}
+
+/* =========================================================
+   24. VERY SMALL PHONES
+========================================================= */
+@media (max-width: 420px) {
+    .topbar {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .content-area {
+        padding: 12px;
+    }
+
+    .content-heading h1 {
+        font-size: 20px;
+    }
+
+    .stat-card-body {
+        padding: 14px;
+    }
+
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
+        font-size: 19px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .table-card-header {
+        padding: 14px;
+    }
+
+    .table-title {
+        font-size: 15px;
+    }
+}
+
+/* =========================================================
+   25. ACCESSIBILITY / REDUCED MOTION
+========================================================= */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+
+/* =========================================================
+   DARK TABLE THEME — BLACK BACKGROUND + WHITE CONTENT
+   Place this at the VERY BOTTOM of event_audience.css
+========================================================= */
+
+/* Main page text */
+body,
+.main-area,
+.content-area {
+    background: #141719 !important;
+    color: #ffffff !important;
+}
+
+/* Table container */
+.table-card,
+.table-wrapper,
+.dataTables_wrapper,
+.dataTables_scroll,
+.dataTables_scrollHead,
+.dataTables_scrollBody {
+    background: #1c2022 !important;
+    color: #ffffff !important;
+}
+
+/* Table itself */
+#audienceTable,
+#audienceTable thead,
+#audienceTable tbody {
+    background: #1c2022 !important;
+    color: #ffffff !important;
+    border-color: #333b3f !important;
+}
+
+/* Table header */
+#audienceTable thead th {
+    background: #252c2f !important;
+    color: #ffffff !important;
+    border-color: #384247 !important;
+    font-weight: 700 !important;
+    padding: 15px 12px !important;
+}
+
+/* All table rows */
+#audienceTable tbody tr,
+#audienceTable tbody tr:nth-child(odd),
+#audienceTable tbody tr:nth-child(even) {
+    background: #1c2022 !important;
+    color: #ffffff !important;
+}
+
+/* Table cells */
+#audienceTable tbody td {
+    background: #1c2022 !important;
+    color: #f1f5f9 !important;
+    border-color: #333b3f !important;
+    padding: 16px 12px !important;
+    vertical-align: middle !important;
+}
+
+/* Highlight row when hovered */
+#audienceTable tbody tr:hover td {
+    background: #293337 !important;
+    color: #ffffff !important;
+}
+
+/* Highlight important content */
+#audienceTable tbody td strong,
+#audienceTable tbody td b {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+/* Event name */
+#audienceTable tbody td:first-child {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+/* Secondary details */
+#audienceTable small,
+#audienceTable .text-muted {
+    color: #aab6bd !important;
+}
+
+/* Links inside table */
+#audienceTable a {
+    color: #00ff88 !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#audienceTable a:hover {
+    color: #7dffc0 !important;
+}
+
+/* Category badge */
+#audienceTable .badge,
+#audienceTable .category-badge {
+    background: #303a3e !important;
+    color: #ffffff !important;
+    border: 1px solid #465258 !important;
+    font-weight: 700 !important;
+}
+
+/* Status highlights */
+#audienceTable .status-upcoming,
+#audienceTable .badge-upcoming {
+    background: rgba(0, 255, 136, 0.14) !important;
+    color: #00ff88 !important;
+    border: 1px solid rgba(0, 255, 136, 0.25) !important;
+}
+
+#audienceTable .status-ongoing,
+#audienceTable .badge-ongoing {
+    background: rgba(255, 165, 0, 0.14) !important;
+    color: #ffb547 !important;
+    border: 1px solid rgba(255, 165, 0, 0.25) !important;
+}
+
+#audienceTable .status-ended,
+#audienceTable .badge-ended {
+    background: rgba(160, 170, 180, 0.14) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(160, 170, 180, 0.25) !important;
+}
+
+/* Action button */
+#audienceTable .btn,
+#audienceTable button {
+    color: #00ff88 !important;
+    background: rgba(0, 255, 136, 0.10) !important;
+    border: 1px solid rgba(0, 255, 136, 0.30) !important;
+}
+
+#audienceTable .btn:hover,
+#audienceTable button:hover {
+    color: #141719 !important;
+    background: #00ff88 !important;
+}
+
+/* DataTables: Show entries */
+.dataTables_length,
+.dataTables_filter,
+.dataTables_info,
+.dataTables_wrapper label {
+    color: #cbd5e1 !important;
+}
+
+.dataTables_length select,
+.dataTables_filter input {
+    background: #252c2f !important;
+    color: #ffffff !important;
+    border: 1px solid #414c51 !important;
+    border-radius: 6px !important;
+    padding: 7px 10px !important;
+}
+
+.dataTables_filter input::placeholder {
+    color: #8b989e !important;
+}
+
+/* Pagination */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    background: #252c2f !important;
+    color: #ffffff !important;
+    border: 1px solid #414c51 !important;
+    border-radius: 5px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: #344147 !important;
+    color: #00ff88 !important;
+    border-color: #00ff88 !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: #00ff88 !important;
+    color: #141719 !important;
+    border: 1px solid #00ff88 !important;
+    font-weight: 800 !important;
+}
+
+/* Empty table message */
+.dataTables_empty {
+    background: #1c2022 !important;
+    color: #aab6bd !important;
+}
+
+/* Remove white Bootstrap table backgrounds */
+.table,
+.table > :not(caption) > * > * {
+    --bs-table-bg: #1c2022 !important;
+    --bs-table-color: #ffffff !important;
+    --bs-table-border-color: #333b3f !important;
+    background-color: #1c2022 !important;
+    color: #ffffff !important;
+}
+
+/* Keep table text readable */
+#audienceTable td,
+#audienceTable th {
+    opacity: 1 !important;
 }

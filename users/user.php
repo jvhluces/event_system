@@ -224,11 +224,7 @@ if ($activeStatus === 'Joined') {
 
 } elseif ($activeStatus !== 'All') {
     $sql .= "
-        AND CASE
-            WHEN e.event_date > NOW() THEN 'Upcoming'
-            WHEN e.end_date >= NOW() THEN 'Ongoing'
-            ELSE 'Ended'
-        END = ?
+        AND LOWER(TRIM(e.status)) = LOWER(?)
     ";
     $params[] = $activeStatus;
     $types   .= "s";
@@ -250,11 +246,7 @@ if ($search !== '') {
             OR e.location LIKE ?
             OR u.fullname LIKE ?
             OR u.organization_name LIKE ?
-            OR CASE
-                WHEN e.event_date > NOW() THEN 'Upcoming'
-                WHEN e.end_date >= NOW() THEN 'Ongoing'
-                ELSE 'Ended'
-            END LIKE ?
+           OR e.status LIKE ?
         )
     ";
 
@@ -428,9 +420,7 @@ function resolveImagePath($image)
     return '../' . ltrim($image, '/');
 }
 
-/* =========================================================
-   SUCCESS / ERROR MESSAGES
-========================================================= */
+
 $successMessage = '';
 
 if (isset($_GET['success'])) {
@@ -525,9 +515,6 @@ if ($activeView === 'reviews') {
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<!-- =========================================================
-     SIDEBAR
-========================================================= -->
 <aside class="sidebar" id="sidebar">
 
     <div class="sidebar-header">
@@ -671,11 +658,7 @@ if ($activeView === 'reviews') {
         <?php require __DIR__ . '/../organizer/notification_menu.php'; ?>
 
         <div class="topbar-user">
-            <div class="topbar-avatar">
-                <?= htmlspecialchars(strtoupper(substr($displayName, 0, 1)), ENT_QUOTES, 'UTF-8'); ?>
-            </div>
-            <span><?= htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8'); ?></span>
-            <i class="bi bi-chevron-down"></i>
+            
         </div>
 
     </nav>
@@ -884,10 +867,13 @@ if ($activeView === 'reviews') {
                         <?php
                         $eventId = (int) $event['event_id'];
 
-                        $eventStatus = event_lifecycle_status(
-                            $event['event_date'] ?? '',
-                            $event['end_date'] ?? null
-                        );
+                       $eventStatus = ucfirst(
+    strtolower(trim((string) ($event['status'] ?? 'Upcoming')))
+);
+
+if (!in_array($eventStatus, ['Upcoming', 'Ongoing', 'Ended'], true)) {
+    $eventStatus = 'Upcoming';
+}
 
                         $isJoined         = (int) $event['is_joined'] === 1;
                         $hasReview        = (int) $event['has_review'] === 1;

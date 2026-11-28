@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once '../config/db.php';
@@ -118,7 +119,9 @@ $allEvents = mysqli_query(
                 <h2><i class="bi bi-calendar3"></i> All Events</h2>
                 <p>View all events created by organizers</p>
             </div>
-            <a href="add.php" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Create Event</a>
+            <a href="add.php" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Create Event
+</a>
         </div>
 
         <?php if (!empty($_SESSION['event_action_message'])): ?>
@@ -133,7 +136,7 @@ $allEvents = mysqli_query(
                 <i class="bi bi-calendar-x fs-1"></i>
                 <h4 class="mt-3">No Events Yet</h4>
                 <p>Be the first to create an event!</p>
-                <a href="add.php" class="btn btn-primary mt-2">Create Event</a>
+               
             </div>
         <?php else: ?>
             <div class="events-grid">

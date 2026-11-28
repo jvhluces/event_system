@@ -1,3 +1,4 @@
+
 <?php
 
 session_start();
@@ -506,13 +507,14 @@ function getStatusBadgeClass($status)
     
 
     <link rel="stylesheet" href="../assets/css/organizer/event_reviews.css">
+    <link rel="stylesheet" href="../assets/css/organizer/sidebar.css">
+
     
 
 </head>
 
 
 <body class="organizer-layout">
-
 
 
 <?php require __DIR__ . '/sidebar.php'; ?>
@@ -546,25 +548,8 @@ function getStatusBadgeClass($status)
 
         <div class="topbar-user">
             <?php require __DIR__ . '/notification_menu.php'; ?>
-            <div class="topbar-avatar">
+            
 
-                <?php if ($profileImage !== ''): ?>
-
-                    <img
-                        src="<?= htmlspecialchars($profileImage); ?>"
-                        alt="Profile"
-                    >
-
-                <?php else: ?>
-
-                    <i class="bi bi-person-fill text-secondary"></i>
-
-                <?php endif; ?>
-
-            </div>
-
-
-            <span><?= htmlspecialchars($organizerName); ?></span>
 
         </div>
 
